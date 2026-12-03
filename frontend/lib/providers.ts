@@ -22,6 +22,14 @@ export const PROVIDERS: ProviderMeta[] = [
   { slug: "ollama",   name: "Ollama (Local)",   color: "#737373", group: "local" },
 ];
 
+/**
+ * The provider pre-selected in every "coach with…" dropdown (pipeline panel,
+ * per-game coaching, trend summary, Recent Form Review, Journal).
+ * v1.35.0: Claude (Opus 5.5). These dropdowns used to hardcode ChatGPT in
+ * five places, independently of the built-in default (which was Claude).
+ */
+export const DEFAULT_PROVIDER: Provider = "claude";
+
 export const CLOUD_PROVIDERS = PROVIDERS.filter(p => p.group === "cloud");
 export const LOCAL_PROVIDERS = PROVIDERS.filter(p => p.group === "local");
 

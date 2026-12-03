@@ -1158,7 +1158,7 @@ class TestTrendPromptWiring:
         assert "motif_summary_text=" in src
 
     def test_v15_4_trend_prompt_has_emphatic_no_json_block(self):
-        """v1.15.4 regression — the gpt-6.1-sol JSON-array shape that
+        """v1.15.4 regression — the gpt-6.2-astra JSON-array shape that
         surfaced during v1.15.3 live testing prompted us to make the
         'no JSON' rule emphatic AND repeated. Two regression locks:
         1) the dedicated output-format section header is present, 2)
@@ -1364,7 +1364,7 @@ class TestGenerateTrendSummaryPlumbing:
         with patch("src.llm_providers.call_provider", return_value="ok") as mock:
             generate_trend_summary(
                 pid, db_path=db_path,
-                provider="openai", model="gpt-6.1-sol",
+                provider="openai", model="gpt-6.2-astra",
             )
 
         assert mock.call_count == 1
@@ -1376,7 +1376,7 @@ class TestGenerateTrendSummaryPlumbing:
         passed_model = kwargs.get("model") if "model" in kwargs else (
             args[2] if len(args) > 2 else None
         )
-        assert passed_model == "gpt-6.1-sol"
+        assert passed_model == "gpt-6.2-astra"
 
     def test_below_threshold_skips_headline(self, db_path):
         """When top_missed_count < 5, the motif section must NOT
@@ -2353,7 +2353,7 @@ class TestComputeRecentFormReview:
                 (game_id, provider, narrative, key_lesson, practical_focus,
                  player_feedback, coach_notes)
                 VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (gid, "openai:gpt-6.1-sol",
+                (gid, "openai:gpt-6.2-astra",
                  f"Narrative for game {i}",
                  f"Lesson {i}: outpost theme",
                  f"Practice {i}: outpost drill",
@@ -2391,7 +2391,7 @@ class TestComputeRecentFormReview:
         with patch("src.llm_providers.call_provider", return_value=mock_review):
             result = compute_recent_form_review(
                 pid, db_path=db_path, provider="openai",
-                model="gpt-6.1-sol",
+                model="gpt-6.2-astra",
             )
 
         assert result == mock_review
@@ -2589,7 +2589,7 @@ class TestJournalEntryCreation:
                 (game_id, provider, narrative, key_lesson, practical_focus,
                  player_feedback)
                 VALUES (?, ?, ?, ?, ?, ?)""",
-                (gid, "openai:gpt-6.1-sol",
+                (gid, "openai:gpt-6.2-astra",
                  f"Narrative {i}", f"Lesson {i}", f"Focus {i}",
                  f"Feedback {i}"),
             )
@@ -2615,7 +2615,7 @@ class TestJournalEntryCreation:
         assert rows[0]["kind"] == "review"
         assert rows[0]["platform"] == "chess.com"
         assert rows[0]["body"] == "Review body."
-        assert rows[0]["provider"] == "openai:gpt-6.1-sol"
+        assert rows[0]["provider"] == "openai:gpt-6.2-astra"
 
     def test_second_review_accumulates(self, db_path):
         """Calling compute_recent_form_review twice produces TWO journal rows,

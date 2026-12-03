@@ -5,7 +5,7 @@ Local Python app that pulls games from Chess.com and Lichess, runs Stockfish ana
 and uses reasoning LLMs to generate age-appropriate coaching insights with
 pattern tracking over time. Inspired by Eleanor, Evan, and Estella.
 
-Current release: **v1.34.2** (2026-11-22). See `CHANGELOG.md` for full history.
+Current release: **v1.35.0** (2026-12-03). See `CHANGELOG.md` for full history.
 
 ## Architecture
 - Python 3.11+, SQLite (WAL mode), local Stockfish on Apple Silicon
@@ -51,7 +51,7 @@ Current release: **v1.34.2** (2026-11-22). See `CHANGELOG.md` for full history.
 ## Key Configuration
 - Stockfish: depth 22, 6 threads, 512MB hash, path configured in `config.yaml`
 - LLM: unified provider abstraction (`src/llm_providers.py`) supporting 8 providers:
-  - **Cloud (v1.34.0 defaults — current model in each provider's established tier, not always its priciest):** Claude (`claude-opus-5-5`), ChatGPT (`gpt-6.1-sol`),
+  - **Cloud (v1.35.0 defaults — current model in each provider's established tier, not always its priciest; OpenAI is the exception, on the Astra flagship by owner's choice):** Claude (`claude-opus-5-5`), ChatGPT (`gpt-6.2-astra`),
     Gemini (`gemini-3.8-flash`), Grok (`grok-4.7`), Mistral (`mistral-large-4`, pinned — Medium 3.5 deprecated 2026-10-31),
     DeepSeek (`deepseek-v4-pro`), Qwen (`qwen3.8-max`)
   - **Local:** Ollama (`deepseek-r1:8b`) — no API key required
@@ -231,7 +231,7 @@ ArrakisEngine/
 │   └── screenshots/           # Architecture diagram + UI screenshots
 ├── data/
 │   └── chess_coach.db         # SQLite database (auto-created, gitignored)
-├── tests/                     # Backend pytest suite (812 tests across 3 tiers)
+├── tests/                     # Backend pytest suite (814 tests across 3 tiers)
 └── reports/                   # Generated coach reports (gitignored)
 ```
 
@@ -378,7 +378,7 @@ harvest + report).
 
 ## Testing
 
-**~1050 tests total** — 812 backend (pytest, three tiers via `pyproject.toml`
+**~1052 tests total** — 814 backend (pytest, three tiers via `pyproject.toml`
 markers) + 238 frontend (Vitest). Integration (`-m integration`, needs Stockfish)
 and live (`-m live`, needs an LLM key) tiers are excluded by default.
 
@@ -421,6 +421,13 @@ module — `@patch("src.coach.coach_pending")` — not at the consuming module.
   `parseTrendSummary` is JSON-array tolerant as belt-and-braces (v1.14.1).
 - **Motif tags are conservative** — false negatives preferred over false positives;
   min-value SEE heuristic; specificity-ordered so the most distinctive label leads.
+- **Claude is the default provider** (v1.35.0) — `coaching.default_provider`
+  falls back to `"claude"` at every code site, and the frontend's five
+  "coach with…" dropdowns pre-select `DEFAULT_PROVIDER` from
+  `frontend/lib/providers.ts` (they used to hardcode ChatGPT). A guard test in
+  `test_llm_providers.py` locks the fallbacks together. The OpenAI default
+  model is the Astra flagship; Sol models are not recommended for coaching
+  (owner's judgement).
 - **Single-task pipeline lock** — across CLI + scheduler + dashboard
 - **`ARRAKIS_` prefix on env keys** — avoids collisions with other tools
 - **Time-control labels** (v1.34.1) — the stored `time_class` value `classical`

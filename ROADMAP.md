@@ -1,6 +1,6 @@
 # Arrakis Engine Roadmap
 
-*Updated 2026-11-22 — current release v1.34.2*
+*Updated 2026-12-03 — current release v1.35.0*
 
 This is the public-facing roadmap. The full release history is in
 [CHANGELOG.md](CHANGELOG.md); architectural details are in
@@ -157,6 +157,14 @@ provider.
   "Evan Leong") matched nothing and silently defaulted to White, inverting the
   result and recording the player as their own opponent. Names now match as bags
   of words, and an unmatched name **fails the import instead of guessing** a side.
+
+### Claude by default, ChatGPT on Astra (v1.35.0, 2026-12-03)
+- **Claude (Opus 5.5) is the default coach everywhere**, including the
+  dashboard's coaching dropdowns, which used to open on ChatGPT. The install
+  guide now starts new users on Claude.
+- **ChatGPT coaching uses GPT-6.2 Astra**, OpenAI's most capable model,
+  instead of the mid-priced Sol, whose coaching wasn't good enough. Astra
+  costs roughly four times as much per game.
 
 ### "Standard" time control (v1.34.1, 2026-11-22)
 - **"Classical" is now shown as "Standard"** wherever a time control appears —
@@ -316,7 +324,7 @@ Non-reasoning models produce shallow, generic feedback.
 | Provider | Model | Type | Status |
 |---|---|---|---|
 | Anthropic | `claude-opus-5-5` | Cloud / Reasoning | Active |
-| OpenAI | `gpt-6.1-sol` | Cloud / Reasoning | Active |
+| OpenAI | `gpt-6.2-astra` | Cloud / Reasoning | Active |
 | Google | `gemini-3.8-flash` | Cloud / Reasoning | Active |
 | xAI | `grok-4.7` | Cloud / Reasoning | Active |
 | Mistral | `mistral-large-4` | Cloud / Reasoning | Active |

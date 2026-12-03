@@ -63,10 +63,10 @@ PROVIDER_REGISTRY = {
     "openai": {
         "display_name": "ChatGPT",
         "sdk_type": "openai_responses",
-        "default_model": "gpt-6.1-sol",
+        "default_model": "gpt-6.2-astra",
         "env_var": "ARRAKIS_OPENAI_API_KEY",
         "base_url": None,
-        "default_timeout": 600.0,  # Reasoning model (GPT-6.1 Sol); a ~6200-token coaching prompt with trajectory injection runs 2-5 minutes, and longer at high/xhigh effort — keep generous headroom
+        "default_timeout": 600.0,  # Reasoning model (GPT-6.2 Astra); a ~6200-token coaching prompt with trajectory injection runs 2-5 minutes, and longer at high/xhigh effort — keep generous headroom
         "config_model_key": "openai_model",
         "group": "cloud",
         "color": "#059669",
@@ -252,7 +252,7 @@ def _call_openai_responses(prompt: str, model: str, api_key: str,
                            timeout: float = 120.0, effort: str | None = None) -> str:
     """Call OpenAI Responses API (for ChatGPT reasoning models).
 
-    `effort` (e.g. "xhigh") sets `reasoning.effort` — GPT-6.1 Sol's reasoning
+    `effort` (e.g. "xhigh") sets `reasoning.effort` — GPT-6.2 Astra's reasoning
     depth control.
     """
     from openai import OpenAI

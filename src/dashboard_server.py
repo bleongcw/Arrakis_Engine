@@ -374,7 +374,7 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
         from src.patterns import compute_recent_form_review, DEFAULT_REVIEW_WINDOW
 
         player_username = body.get("player")
-        provider = body.get("provider", "openai")
+        provider = body.get("provider", "claude")
         window = int(body.get("window", DEFAULT_REVIEW_WINDOW) or DEFAULT_REVIEW_WINDOW)
         window = max(3, min(30, window))  # clamp 3-30
         # v1.10.0: optional platform scope. None → most-played fallback in the helper.
@@ -684,7 +684,7 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
             "coaching": {
                 "default_provider": coaching.get("default_provider", "claude"),
                 "anthropic_model": coaching.get("anthropic_model", "claude-opus-5-5"),
-                "openai_model": coaching.get("openai_model", "gpt-6.1-sol"),
+                "openai_model": coaching.get("openai_model", "gpt-6.2-astra"),
                 "gemini_model": coaching.get("gemini_model", "gemini-3.8-flash"),
                 "grok_model": coaching.get("grok_model", "grok-4.7"),
                 "mistral_model": coaching.get("mistral_model", "mistral-large-4"),

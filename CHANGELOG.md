@@ -4,6 +4,49 @@ All notable changes to ArrakisEngine will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.35.0] - 2026-12-03
+
+### Changed
+- **Claude (Opus 5.5) is now the default provider everywhere.** The built-in
+  default was already Claude, but five dashboard dropdowns (pipeline panel,
+  per-game Coach Game, trend summary, Recent Form Review, Journal) hardcoded
+  ChatGPT as their pre-selection, and the Recent Form Review path fell back to
+  ChatGPT in three backend places (`compute_recent_form_review`, its API
+  handler, and the `review` CLI). All now use Claude: the dropdowns read a
+  single `DEFAULT_PROVIDER` from `frontend/lib/providers.ts`, and a guard test
+  locks the backend fallbacks together. Choosing another provider in a
+  dropdown, or setting `coaching.default_provider`, works as before.
+- **Install guide rewritten around Claude.** `INSTRUCTION.md` now walks a new
+  user through getting an Anthropic key and sets `default_provider: claude`;
+  ChatGPT moves to "Swapping providers later".
+- **ChatGPT coaching model → GPT-6.2 Astra (`gpt-6.2-astra`)**, from
+  `gpt-6.1-sol`. This moves OpenAI from the mid-priced Sol tier to its
+  flagship Astra tier, by the maintainer's choice. List price is $8 / $40 per
+  million tokens against Sol's $2 / $10, so a coached game costs roughly four
+  times as much: one measured game used 9,091 input and 1,778 output tokens
+  (about $0.14) and took 65 seconds at `medium` effort. Verified with a live
+  end-to-end coaching run (all fields returned, format compliant). No request
+  code changed: Astra uses the same Responses API call, and its effort scale
+  (`low`–`max`) fits the existing clamp.
+- **Claude stays on Opus 5.5 (`claude-opus-5-5`)** — confirmed as the intended
+  model; no change.
+- Defaults updated in `PROVIDER_REGISTRY`, the settings API fallback, the
+  Settings form and `config.yaml.example`.
+- README: the model guide, cost warning and per-game estimates are updated.
+  The Sol models are no longer recommended — the maintainers judged their
+  coaching not good enough for Arrakis — so GPT-6.2 Sol is listed only as a
+  cheaper, not-recommended alternative.
+
+### Notes
+- **Existing installs keep their `config.yaml` values** — it pins
+  `default_provider` and `openai_model`, so scheduled and CLI runs are
+  unchanged until you edit it or use the Settings page. The dashboard
+  dropdowns do change: they now open on Claude.
+- Backend tests 812 → **814**.
+- Stored coaching keeps the label of the model that wrote it.
+
+---
+
 ## [1.34.2] - 2026-11-22
 
 ### Changed

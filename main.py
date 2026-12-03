@@ -373,7 +373,7 @@ def cmd_review(args, config):
     from src.models import init_db
 
     db_path = config["database"]["path"]
-    provider = args.provider or config.get("coaching", {}).get("default_provider", "openai")
+    provider = args.provider or config.get("coaching", {}).get("default_provider", "claude")
     window = max(3, min(30, args.window or DEFAULT_REVIEW_WINDOW))
     players_arg = args.player or []
 

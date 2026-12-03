@@ -38,12 +38,12 @@ chess.com or Lichess account credentials needed (just usernames).
 | **Python 3.11 or 3.12** | The backend is Python. | `python3 --version` to check; install via `brew install python@3.12` or [python.org](https://python.org) |
 | **Stockfish 16+** | The chess engine that does the analysis. | `brew install stockfish` (see Step 2 below for a faster build) |
 | **Node.js 24 + pnpm 10** | The web dashboard is Next.js. | `brew install node`, then `corepack enable && corepack prepare pnpm@10 --activate` |
-| **An OpenAI API key** | For the AI coaching layer. ChatGPT (GPT-5.5 Pro) is the recommended default — strong reasoning, reliable JSON output. | [platform.openai.com](https://platform.openai.com) → API Keys. Budget ~$5–10/month for a kid playing 5–10 rated games per week. |
+| **An Anthropic API key** | For the AI coaching layer. Claude (Opus 5.5) is the recommended default — strong reasoning, reliable structured output, and a warm coaching tone. | [platform.claude.com](https://platform.claude.com) → API Keys. Budget ~$5–10/month for a kid playing 5–10 rated games per week. |
 | **A chess.com or Lichess username** | What gets analyzed. You don't need passwords — only public-game data is pulled. | Your kid's existing account |
 
-Other LLM providers (Claude, Gemini, Grok, Mistral, DeepSeek, Qwen,
+Other LLM providers (ChatGPT, Gemini, Grok, Mistral, DeepSeek, Qwen,
 Ollama for free local coaching) are supported — see "Swapping
-providers later" at the bottom. But for first install, **ChatGPT keeps
+providers later" at the bottom. But for first install, **Claude keeps
 it simple**.
 
 ---
@@ -106,29 +106,29 @@ pip install -r requirements.txt
 ```
 
 This creates a `venv/` folder (gitignored) and installs everything
-Arrakis needs into it — Stockfish wrapper, OpenAI SDK, web server,
+Arrakis needs into it — Stockfish wrapper, the LLM SDKs, web server,
 etc. **You'll need to `source venv/bin/activate` every time you open a
 new terminal to use Arrakis.**
 
 ---
 
-## Step 4 — Get your OpenAI API key
+## Step 4 — Get your Anthropic (Claude) API key
 
-1. Go to [platform.openai.com](https://platform.openai.com).
+1. Go to the Claude Console at [platform.claude.com](https://platform.claude.com).
 2. Create an account if you don't have one.
-3. Add a payment method (required to use the API, even on the free
-   tier).
-4. Go to **API Keys** in the sidebar → **Create new secret key**.
-5. Copy the key — it starts with `sk-...`. You only see it once.
-6. **Recommended: set a monthly spending limit** in Billing → Usage
-   limits. For a chess kid playing 5–10 games per week, $10/month is
-   plenty.
+3. Add a payment method and buy a small amount of credit in the billing
+   settings (required to use the API).
+4. Go to **API Keys** → **Create Key**.
+5. Copy the key — it starts with `sk-ant-...`. You only see it once.
+6. **Recommended: set a monthly spend limit** in the Console's billing /
+   limits settings. For a chess kid playing 5–10 games per week,
+   $10/month is plenty.
 
 Now create a `.env` file in the Arrakis_Engine folder:
 
 ```bash
 # .env — never committed to git
-ARRAKIS_OPENAI_API_KEY=sk-your-key-here
+ARRAKIS_ANTHROPIC_API_KEY=sk-ant-your-key-here
 ```
 
 That's the only key you need for the recommended setup.
@@ -155,8 +155,8 @@ players:
     rating: 1100                           # current rating (rough estimate is fine)
 
 coaching:
-  default_provider: openai                  # ← pick OpenAI (ChatGPT) as default
-  openai_model: gpt-6.1-sol                 # recommended model (v1.34.0) — see README "Choosing a model"
+  default_provider: claude                  # ← Claude is the recommended default (v1.35.0)
+  anthropic_model: claude-opus-5-5          # Claude Opus 5.5 — see README "Choosing a model"
   reasoning_effort: medium                  # low | medium | high | xhigh | max (v1.27.0)
   coaching_history_count: 5                 # how many recent games the coach "remembers"
   coaching_trajectory_enabled: true         # v1.8.0 — let the coach see player's 30-day trends
@@ -232,7 +232,7 @@ This runs four steps in order:
    takes ~30–60 minutes.
 3. **Patterns** — aggregates trends across all analyzed games.
    (Pure Python, ~5 seconds.)
-4. **Coach** — calls OpenAI to generate the per-game coaching brief
+4. **Coach** — calls Claude to generate the per-game coaching brief
    for any uncoached games. ~30 seconds per game. **This is where the
    API charges show up.**
 
@@ -290,17 +290,18 @@ background.
 Run `brew install stockfish`, then edit `config.yaml` and set
 `stockfish.path` to the output of `which stockfish`.
 
-### "OPENAI_API_KEY not set" or 401 from OpenAI
-- Confirm the `.env` file uses `ARRAKIS_OPENAI_API_KEY=...` (note the
+### "ARRAKIS_ANTHROPIC_API_KEY not set" or 401 from Anthropic
+- Confirm the `.env` file uses `ARRAKIS_ANTHROPIC_API_KEY=...` (note the
   `ARRAKIS_` prefix — this avoids collisions with other tools).
 - Restart `python main.py serve` after editing `.env` — environment
   variables are read at startup.
 
 ### Coaching fails with a 429 / rate limit
-You're hitting the OpenAI rate limit. Arrakis already backs off
+You're hitting your provider's rate limit. Arrakis already backs off
 automatically (30s → 60s → 120s) and retries up to 3 times. If it
 still fails:
-- Check your OpenAI Usage page — you may have hit your monthly limit.
+- Check the usage page in the Claude Console — you may have run out of
+  credit or hit your monthly limit.
 - Lower `coaching_history_count` from 10 to 5 in `config.yaml` to
   shrink each prompt.
 - For free local coaching, see "Swapping providers" below.
@@ -333,18 +334,19 @@ Story" tell you whether it actually went through.
 
 ## Swapping providers later
 
-ChatGPT is the recommended starter, but Arrakis supports 8 providers.
+Claude is the recommended starter, but Arrakis supports 8 providers.
 Edit `config.yaml`:
 
 ```yaml
 coaching:
-  default_provider: claude       # or gemini / grok / mistral / deepseek / qwen / ollama
+  default_provider: openai       # or gemini / grok / mistral / deepseek / qwen / ollama
+  openai_model: gpt-6.2-astra    # ChatGPT's default model in Arrakis (the Astra flagship)
 ```
 
 Add the matching API key to `.env`:
 
 ```bash
-ARRAKIS_ANTHROPIC_API_KEY=sk-ant-...
+ARRAKIS_OPENAI_API_KEY=sk-...
 ARRAKIS_GOOGLE_API_KEY=...
 # etc — see config.yaml.example for the full list
 ```
@@ -398,19 +400,19 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 ## Cost expectations
 
 For a single kid playing 5–10 rated games per week, coached with
-GPT-5.5 Pro:
+Claude Opus 5.5:
 
 | Step | Frequency | Cost |
 |---|---|---|
 | Harvesting games | Per pipeline run | Free (public chess.com / Lichess API) |
 | Stockfish analysis | Per game | Free (local) |
-| OpenAI coaching | Per game | ~$0.05–0.15 |
+| Claude coaching | Per game | ~$0.05–0.15 |
 | Trend summary | On demand | ~$0.10 |
 | **Monthly total** | ~30 games | **~$2–5** |
 
 For a family with three kids playing across multiple platforms,
-budget $10–15/month. Setting a hard spending limit in your OpenAI
-account is recommended either way.
+budget $10–15/month. Setting a spend limit in the Claude Console is
+recommended either way.
 
 ---
 

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { triggerRecentFormReview, fetchPatterns } from "@/lib/api";
-import { PROVIDERS } from "@/lib/providers";
+import { PROVIDERS, DEFAULT_PROVIDER } from "@/lib/providers";
 import { parseTrendSummary } from "@/lib/summary";
 
 /** v1.9.0: Recent Form Review — LLM narrative across the last N coached games.
@@ -72,7 +72,7 @@ export function RecentFormReview({
   onReviewGenerated,
 }: RecentFormReviewProps) {
   const [generating, setGenerating] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState("openai");
+  const [selectedProvider, setSelectedProvider] = useState<string>(DEFAULT_PROVIDER);
   const [showInfo, setShowInfo] = useState(false);
   const previousReviewRef = useRef(review);
   // v1.30.0: track timers so they stop on unmount / restart (see trend-summary).

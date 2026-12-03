@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCoaching } from "@/hooks/use-coaching";
-import { PROVIDERS } from "@/lib/providers";
+import { PROVIDERS, DEFAULT_PROVIDER } from "@/lib/providers";
 import type { GameDetail } from "@/lib/types";
 
 interface CoachingButtonsProps {
@@ -13,7 +13,7 @@ interface CoachingButtonsProps {
 
 export function CoachingButtons({ gameId, onCoachingComplete }: CoachingButtonsProps) {
   const { isCoaching, status, startCoaching } = useCoaching(gameId);
-  const [selectedProvider, setSelectedProvider] = useState("openai");
+  const [selectedProvider, setSelectedProvider] = useState<string>(DEFAULT_PROVIDER);
 
   const providerMeta = PROVIDERS.find(p => p.slug === selectedProvider) ?? PROVIDERS[0];
 

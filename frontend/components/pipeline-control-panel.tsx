@@ -9,6 +9,7 @@ import { fetchStatus } from "@/lib/api";
 import type { StatusResponse } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { DEFAULT_PROVIDER } from "@/lib/providers";
 
 const TASK_LABELS: Record<string, string> = {
   harvest: "Fetch New Games",
@@ -146,7 +147,7 @@ export function PipelineControlPanel() {
     usePipeline();
   const { players } = usePlayerContext();
   const [selectedPlayer, setSelectedPlayer] = useState<string>("all");
-  const [selectedProvider, setSelectedProvider] = useState<string>("openai");
+  const [selectedProvider, setSelectedProvider] = useState<string>(DEFAULT_PROVIDER);
   const [actionError, setActionError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [status, setStatus] = useState<StatusResponse | null>(null);

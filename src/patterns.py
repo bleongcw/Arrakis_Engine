@@ -2465,7 +2465,7 @@ def _parse_referenced_game_ids(
 def compute_recent_form_review(
     player_id: int,
     db_path: str | None = None,
-    provider: str = "openai",
+    provider: str = "claude",
     model: str | None = None,
     window: int = DEFAULT_REVIEW_WINDOW,
     config: dict | None = None,

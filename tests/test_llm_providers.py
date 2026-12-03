@@ -59,7 +59,7 @@ class TestProviderRegistry:
         assert PROVIDER_REGISTRY[slug]["default_timeout"] > 0
 
     def test_openai_timeout_at_least_600s(self):
-        # v1.8.1 regression lock: gpt-6.1-sol is a deep-reasoning model and the
+        # v1.8.1 regression lock: gpt-6.2-astra is a deep-reasoning model and the
         # ~6200-token coaching prompt (history + trajectory injection) regularly
         # takes 2-5 minutes end-to-end. Live verification on Bernard's DB clocked
         # 5min02s on Evan's game 954. The 300s floor matches Claude/DeepSeek/Gemini
@@ -117,7 +117,7 @@ class TestResolveModel:
         assert result == "claude-opus-5-5"
 
     def test_default_model_used_when_config_key_missing(self):
-        result = resolve_model("claude", None, {"openai_model": "gpt-6.1-sol"})
+        result = resolve_model("claude", None, {"openai_model": "gpt-6.2-astra"})
         assert result == "claude-opus-5-5"
 
     def test_unknown_provider_raises(self):
@@ -294,7 +294,7 @@ class TestReasoningEffort:
         client = MagicMock()
         client.responses.create.return_value.output_text = "ok"
         with patch("openai.OpenAI", return_value=client):
-            _call_openai_responses("prompt", "gpt-6.1-sol", "key", effort="xhigh")
+            _call_openai_responses("prompt", "gpt-6.2-astra", "key", effort="xhigh")
         assert client.responses.create.call_args.kwargs["reasoning"] == {"effort": "xhigh"}
 
     # ── v1.32.1: truncated-response handling ─────────────────────────
@@ -310,7 +310,7 @@ class TestReasoningEffort:
         client.responses.create.return_value.output_text = "ok"
         client.responses.create.return_value.status = "completed"
         with patch("openai.OpenAI", return_value=client):
-            _call_openai_responses("prompt", "gpt-6.1-sol", "key")
+            _call_openai_responses("prompt", "gpt-6.2-astra", "key")
         kwargs = client.responses.create.call_args.kwargs
         assert kwargs["max_output_tokens"] == OPENAI_MAX_OUTPUT_TOKENS
 
@@ -326,7 +326,7 @@ class TestReasoningEffort:
 
         with patch("openai.OpenAI", return_value=client):
             with pytest.raises(TruncatedResponseError) as exc:
-                _call_openai_responses("prompt", "gpt-6.1-sol", "key")
+                _call_openai_responses("prompt", "gpt-6.2-astra", "key")
         assert "max_output_tokens" in str(exc.value)
 
     def test_openai_completed_response_returns_text(self):
@@ -335,7 +335,7 @@ class TestReasoningEffort:
         resp.status = "completed"
         resp.output_text = '{"ok": true}'
         with patch("openai.OpenAI", return_value=client):
-            out = _call_openai_responses("prompt", "gpt-6.1-sol", "key")
+            out = _call_openai_responses("prompt", "gpt-6.2-astra", "key")
         assert out == '{"ok": true}'
 
     def test_call_provider_claude_applies_config_effort(self):
@@ -354,3 +354,23 @@ class TestReasoningEffort:
              patch.dict(os.environ, {"ARRAKIS_ANTHROPIC_API_KEY": "k"}):
             call_provider("claude", "prompt", coaching_config={})
         assert client.messages.create.call_args.kwargs["output_config"] == {"effort": "medium"}
+
+
+class TestDefaultProviderIsClaude:
+    """v1.35.0: Claude (Opus 5.5) is the default provider everywhere. The
+    Recent Form Review path used to fall back to ChatGPT while everything
+    else fell back to Claude; lock them together."""
+
+    def test_function_defaults_agree(self):
+        import inspect
+        from src.coach import coach_pending
+        from src.patterns import compute_recent_form_review, generate_trend_summary
+        for fn in (coach_pending, compute_recent_form_review, generate_trend_summary):
+            assert inspect.signature(fn).parameters["provider"].default == "claude", fn.__name__
+
+    def test_no_hardcoded_openai_fallback_remains(self):
+        import pathlib, re
+        root = pathlib.Path(__file__).resolve().parent.parent
+        for rel in ("main.py", "src/dashboard_server.py", "src/scheduler.py", "src/coach.py"):
+            text = (root / rel).read_text()
+            assert not re.search(r'default_provider", "openai"|"provider", "openai"\)', text), rel

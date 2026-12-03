@@ -15,7 +15,7 @@ import {
   triggerRecentFormReview,
   type JournalEntry,
 } from "@/lib/api";
-import { PROVIDERS } from "@/lib/providers";
+import { PROVIDERS, DEFAULT_PROVIDER } from "@/lib/providers";
 import { groupEntriesByDay } from "@/lib/journal-grouping";
 import type { GameListItem } from "@/lib/types";
 
@@ -51,7 +51,7 @@ export default function JournalPage() {
   const [platformCounts, setPlatformCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState("openai");
+  const [selectedProvider, setSelectedProvider] = useState<string>(DEFAULT_PROVIDER);
   // v1.11.0: tracks which entry was just freshly generated so EntryCard can
   // pulse + scroll-into-view. Cleared after one render cycle.
   const [pulseEntryId, setPulseEntryId] = useState<number | null>(null);

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { triggerTrendSummary, fetchPatterns } from "@/lib/api";
-import { PROVIDERS } from "@/lib/providers";
+import { PROVIDERS, DEFAULT_PROVIDER } from "@/lib/providers";
 import { parseTrendSummary } from "@/lib/summary";
 
 function CoachingSummaryInfoModal({ onClose }: { onClose: () => void }) {
@@ -49,7 +49,7 @@ interface TrendSummaryProps {
 
 export function TrendSummary({ summary, player, onSummaryGenerated }: TrendSummaryProps) {
   const [generating, setGenerating] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState("openai");
+  const [selectedProvider, setSelectedProvider] = useState<string>(DEFAULT_PROVIDER);
   const [showInfo, setShowInfo] = useState(false);
   const previousSummaryRef = useRef(summary);
   // v1.30.0: track the poll interval + safety timeout so they can be cleared on

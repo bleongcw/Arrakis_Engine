@@ -95,11 +95,11 @@ class TestCmdTrend:
 
         args = _args(
             player=["evan"], provider="openai",
-            model="gpt-6.1-sol",
+            model="gpt-6.2-astra",
         )
         main_module.cmd_trend(args, _config(db_path))
 
-        assert captured.get("model") == "gpt-6.1-sol"
+        assert captured.get("model") == "gpt-6.2-astra"
 
     def test_skips_missing_player_with_warn(
         self, db_path, monkeypatch, capsys,
