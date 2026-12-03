@@ -334,7 +334,9 @@ Story" tell you whether it actually went through.
 
 ## Swapping providers later
 
-Claude is the recommended starter, but Arrakis supports 8 providers.
+Claude is the recommended starter, but Arrakis supports 8 providers
+(plus **Claude Fable**, Anthropic's most capable model, as an opt-in entry
+in the coaching dropdowns — it uses the same Anthropic key).
 Edit `config.yaml`:
 
 ```yaml

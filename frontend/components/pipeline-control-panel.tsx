@@ -300,6 +300,7 @@ export function PipelineControlPanel() {
           >
             <optgroup label="Cloud">
               <option value="claude">Claude</option>
+              <option value="fable">Claude Fable</option>
               <option value="openai">ChatGPT</option>
               <option value="gemini">Gemini</option>
               <option value="grok">Grok</option>

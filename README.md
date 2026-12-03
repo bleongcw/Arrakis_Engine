@@ -376,8 +376,9 @@ analysis:
   months_lookback: 6
 
 coaching:
-  default_provider: claude            # claude | openai | gemini | grok | mistral | deepseek | qwen | ollama
+  default_provider: claude            # claude | fable | openai | gemini | grok | mistral | deepseek | qwen | ollama
   anthropic_model: claude-opus-5-5
+  fable_model: claude-fable-5-2         # optional — the opt-in "Claude Fable" option (same Anthropic key)
   openai_model: gpt-6.2-astra
   gemini_model: gemini-3.8-flash        # optional — requires ARRAKIS_GOOGLE_API_KEY
   grok_model: grok-4.7                  # optional — requires ARRAKIS_XAI_API_KEY
@@ -630,11 +631,12 @@ the default provider** — it is pre-selected in every coaching dropdown and use
 by scheduled runs unless you choose another. You only need an API key for the
 provider you want to use; the rest can stay unconfigured.
 
-**Default models (v1.35.0, December 2026):**
+**Default models (v1.36.0, December 2026):**
 
 | Provider | Default model | API identifier | List price per 1M tokens (in / out) | Verified |
 |---|---|---|---|---|
 | Anthropic | Claude Opus 5.5 | `claude-opus-5-5` | $4 / $20 | Live coaching run |
+| Anthropic — *Claude Fable* (opt-in, not a default) | Claude Fable 5.2 | `claude-fable-5-2` | $8 / $40 | Live coaching run |
 | OpenAI | GPT-6.2 Astra | `gpt-6.2-astra` | $8 / $40 | Live coaching run |
 | Google | Gemini 3.8 Flash | `gemini-3.8-flash` | $0.75 / $3.75 (intro price to 31 Dec 2026) | Vendor docs only |
 | xAI | Grok 4.7 | `grok-4.7` | $2 / $6 | Vendor docs only |
@@ -665,19 +667,29 @@ recommend them. The alternatives:
 
 | Provider | Also available | How it compares with the default |
 |---|---|---|
-| Anthropic | Claude Fable 5.2 (`claude-fable-5-2`) | Most capable, but twice the price ($8 / $40), slower, and needs 30-day data retention on the Anthropic account |
 | OpenAI | GPT-6.2 Sol (`gpt-6.2-sol`) | About a quarter of Astra's price ($2 / $10), but **not recommended**: Sol's coaching was judged not good enough for Arrakis |
 | Google | Gemini 4 Argon / Carbon (`gemini-4-argon`, `gemini-4-carbon`) | New reasoning flagships at $2 / $10 introductory pricing; the price after 30 Nov 2026 isn't published |
 | Alibaba | Qwen 4 Max preview (`qwen4-max-preview`) | Preview, and only available on Alibaba's Token Plan |
 
 Any of these can be used by entering its identifier as described next.
 
+**Claude Fable (opt-in).** Since v1.36.0, Anthropic's most capable model is
+available as its own entry, **Claude Fable**, next to **Claude** in every
+coaching dropdown and in `--provider fable` on the command line. It is never
+the default. It uses the same Anthropic API key as Claude, so there is nothing
+extra to set up, and its coaching is stored separately (`fable:claude-fable-5-2`)
+so you can compare it with Opus on the same game. Things to know before using
+it: it lists at twice Opus 5.5's price and used more output tokens in testing,
+so expect roughly three times Opus's cost per game (one measured game: 92
+seconds, about 12,400 input and 7,900 output tokens, $0.42); and Anthropic
+requires 30-day data retention on the account for this model.
+
 **Changing a model.** Two ways, both take effect on the next coaching run:
 
 - **Settings page** → *Coaching* → *Model Overrides*: type the provider's API
   identifier into its box and save.
 - **`config.yaml`** → set the provider's key under `coaching:` (for example
-  `anthropic_model: claude-fable-5-2`) and restart `serve`.
+  `fable_model: claude-fable-5-1`) and restart `serve`.
 
 **Upgrading an existing install.** Your `config.yaml` records the model names
 it was created with, and those take priority over the new defaults — updating
@@ -823,7 +835,7 @@ cd frontend && pnpm install && pnpm dev
 - **Game analysis** — interactive chessboard, move-by-move eval chart (bars colored by move classification), color-coded move list for both player and opponent
 - **Move quality summary** — per-game table with proportional bars for excellent/good/inaccuracy/mistake/blunder
 - **Opening analysis** — LLM-generated assessment with opening name, quality rating, counter-move correctness, and tips
-- **On-demand coaching** — provider dropdown (8 providers: Claude, ChatGPT, Gemini, Grok, Mistral, DeepSeek, Qwen, Ollama) with Coach Game button on each game, auto-refresh on completion
+- **On-demand coaching** — provider dropdown (8 providers: Claude, ChatGPT, Gemini, Grok, Mistral, DeepSeek, Qwen, Ollama — plus the opt-in Claude Fable) with Coach Game button on each game, auto-refresh on completion
 - **Feedback to Player** — personal letter with 3 actionable tips and growth mindset framing
 - **Game Comparison View** — select two games and compare side-by-side with independent chessboards, eval charts, move quality summaries, and a comparison table highlighting differences in ACPL, excellent moves, blunders, and more
 
@@ -964,7 +976,7 @@ Arrakis_Engine/
 ├── docs/
 │   ├── architecture.md        # Tracked: contributor architecture reference
 │   └── screenshots/           # Architecture diagram and screenshots
-├── tests/                 # Backend test suite (814 tests across 3 tiers)
+├── tests/                 # Backend test suite (823 tests across 3 tiers)
 │   ├── conftest.py        # Shared fixtures (db, player, stockfish, llm)
 │   ├── test_models.py                # Schema, ensure_player, migrations, _slugify (v1.16.1)
 │   ├── test_harvester.py
@@ -1009,14 +1021,14 @@ Arrakis_Engine/
 
 ## Running Tests
 
-**~1052 tests total** — 814 backend (pytest) + 238 frontend (Vitest). Backend tests are organized into three tiers using pytest markers; integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default. Frontend tests run in a few seconds and cover the chess + chart + motif helper libraries, the `use-chess-navigation` hook, and the component suites.
+**~1061 tests total** — 823 backend (pytest) + 238 frontend (Vitest). Backend tests are organized into three tiers using pytest markers; integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default. Frontend tests run in a few seconds and cover the chess + chart + motif helper libraries, the `use-chess-navigation` hook, and the component suites.
 
 ### Commands
 
 ```bash
 # Unit tests only (default — fast, no external dependencies)
 python -m pytest tests/ -v
-# → 814 tests in ~65s, all mocked
+# → 823 tests in ~65s, all mocked
 
 # Stockfish integration tests (requires Stockfish binary)
 python -m pytest tests/ -m integration -v
@@ -1034,7 +1046,7 @@ cd frontend && npx next build      # type-check
 
 ### Test Coverage by Module
 
-**Unit tests** (814 backend tests — all mocked, no external dependencies):
+**Unit tests** (823 backend tests — all mocked, no external dependencies):
 
 | File | Tests | Coverage |
 |------|-------|---------|
@@ -1048,7 +1060,7 @@ cd frontend && npx next build      # type-check
 | `test_dashboard_server.py` | 79 | HTTP endpoints (players/games/status/patterns/hunt/tournament), filtering (result, time class, date range, player), game edit endpoints (ratings/classification/PGN), concurrent settings writes, loopback bind, 404 |
 | `test_hunter.py` | 49 | Hunter Mode opponent profiles, cache/accumulation, Deep Scan aggregation + incremental skip (v1.20.0) |
 | `test_tournament.py` | 15 | Tournament Prep roster CRUD + combined opening/blind-spot analysis (v1.21.0) |
-| `test_llm_providers.py` | 79 | Provider registry validation (8 providers), thinking tag stripping, model resolution (explicit/config/default), provider dispatch (Anthropic/OpenAI/Google/Mistral/Ollama), API key detection, availability listing |
+| `test_llm_providers.py` | 88 | Provider registry validation (8 providers), thinking tag stripping, model resolution (explicit/config/default), provider dispatch (Anthropic/OpenAI/Google/Mistral/Ollama), API key detection, availability listing |
 | `test_scheduler.py` | 10 | 4-step pipeline execution (harvest→analyze→patterns→coach), player filter passthrough, cancel event propagation, provider passthrough, progress update verification (1/4–4/4), Stockfish validation |
 | `test_motifs.py` | 42 | The 12 tactical-motif detectors (fork, pin, skewer, … zugzwang) incl. skewer calibration (v1.14.0/v1.17.0) |
 | `test_pgn_io.py` | 23 | PGN import (parse, legality validation, colour inference incl. FIDE names, ingest) and raw/annotated export (v1.24.0+) |

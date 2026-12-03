@@ -684,6 +684,7 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
             "coaching": {
                 "default_provider": coaching.get("default_provider", "claude"),
                 "anthropic_model": coaching.get("anthropic_model", "claude-opus-5-5"),
+                "fable_model": coaching.get("fable_model", "claude-fable-5-2"),
                 "openai_model": coaching.get("openai_model", "gpt-6.2-astra"),
                 "gemini_model": coaching.get("gemini_model", "gemini-3.8-flash"),
                 "grok_model": coaching.get("grok_model", "grok-4.7"),
@@ -839,7 +840,7 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
                     coaching["openai_model"] = str(body["openai_model"]).strip()
 
                 # Additional provider model fields
-                for key in ("gemini_model", "grok_model", "mistral_model",
+                for key in ("fable_model", "gemini_model", "grok_model", "mistral_model",
                             "deepseek_model", "qwen_model", "ollama_model",
                             "ollama_base_url"):
                     if key in body:

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { GameCoaching } from "@/lib/types";
 import { parseSectionedFeedback } from "@/lib/feedback-sections";
 import { MOTIF_LABELS } from "@/lib/motifs";
+import { PROVIDERS } from "@/lib/providers";
 
 interface CoachingPanelsProps {
   coaching: GameCoaching | null;
@@ -45,8 +46,10 @@ export function CoachingPanels({ coaching }: CoachingPanelsProps) {
   const [prov, model] = providerStr.includes(":")
     ? providerStr.split(":", 2)
     : [providerStr, ""];
-  const badgeColor = prov === "claude" ? "#7c3aed" : "#059669";
-  const badgeIcon = prov === "claude" ? "\uD83D\uDFE3" : "\uD83D\uDFE2";
+  // v1.36.0: colour from the shared provider list (was purple for Claude,
+  // green for everything else), so Claude Fable is distinguishable from Opus.
+  const badgeColor = PROVIDERS.find((p) => p.slug === prov)?.color ?? "#059669";
+  const badgeIcon = prov === "claude" || prov === "fable" ? "\uD83D\uDFE3" : "\uD83D\uDFE2";
 
   // v1.6.0: coaching meta \u2014 shows how many recent games the LLM had in
   // its context window when generating this brief. Helps the user verify

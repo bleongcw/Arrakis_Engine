@@ -34,7 +34,7 @@ class TestProviderRegistry:
     }
 
     def test_has_all_eight_providers(self):
-        expected = {"claude", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"}
+        expected = {"claude", "fable", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"}
         assert set(PROVIDER_REGISTRY.keys()) == expected
 
     def test_valid_providers_matches_registry(self):
@@ -201,9 +201,10 @@ class TestCallProvider:
 class TestGetAvailableProviders:
     """Verify provider availability listing."""
 
-    def test_returns_all_eight_providers(self):
+    def test_returns_all_nine_options(self):
+        # 8 providers; Anthropic has two entries (claude + fable, v1.36.0).
         providers = get_available_providers()
-        assert len(providers) == 8
+        assert len(providers) == 9
 
     def test_each_provider_has_required_fields(self):
         providers = get_available_providers()
@@ -241,6 +242,8 @@ class TestReasoningEffort:
         ("claude", "xhigh", "xhigh"),
         ("claude", "max", "max"),
         ("claude", "low", "low"),
+        ("fable", "max", "max"),           # v1.36.0: same scale as Claude
+        ("fable", "medium", "medium"),
         ("openai", "xhigh", "xhigh"),
         ("openai", "max", "xhigh"),        # OpenAI scale tops out at xhigh
         ("mistral", "xhigh", "high"),      # Mistral caps at high
@@ -374,3 +377,33 @@ class TestDefaultProviderIsClaude:
         for rel in ("main.py", "src/dashboard_server.py", "src/scheduler.py", "src/coach.py"):
             text = (root / rel).read_text()
             assert not re.search(r'default_provider", "openai"|"provider", "openai"\)', text), rel
+
+
+class TestClaudeFableOption:
+    """v1.36.0: Claude Fable is a second, opt-in Anthropic option."""
+
+    def test_fable_uses_the_anthropic_key_and_sdk(self):
+        fable, claude = PROVIDER_REGISTRY["fable"], PROVIDER_REGISTRY["claude"]
+        assert fable["sdk_type"] == claude["sdk_type"] == "anthropic"
+        assert fable["env_var"] == claude["env_var"]
+        assert fable["default_model"] == "claude-fable-5-2"
+
+    def test_fable_model_is_configured_separately_from_opus(self):
+        cfg = {"anthropic_model": "claude-opus-5-5", "fable_model": "claude-fable-5-1"}
+        assert resolve_model("fable", None, cfg) == "claude-fable-5-1"
+        assert resolve_model("claude", None, cfg) == "claude-opus-5-5"
+        assert resolve_model("fable", None, {}) == "claude-fable-5-2"
+
+    def test_fable_is_not_the_default_provider(self):
+        import inspect
+        from src.coach import coach_pending
+        assert inspect.signature(coach_pending).parameters["provider"].default == "claude"
+
+    def test_fable_dispatches_to_the_anthropic_call(self, monkeypatch):
+        monkeypatch.setenv("ARRAKIS_ANTHROPIC_API_KEY", "k")
+        with patch("src.llm_providers._call_anthropic", return_value="{}") as m:
+            call_provider("fable", "prompt", coaching_config={"reasoning_effort": "high"})
+        args, kwargs = m.call_args
+        assert args[1] == "claude-fable-5-2"
+        assert args[3] == 600.0            # longer turns than Opus
+        assert kwargs["effort"] == "high"

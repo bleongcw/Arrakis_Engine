@@ -5,6 +5,8 @@
 """Unified LLM provider abstraction for ArrakisEngine.
 
 Supports 8 providers: Claude, OpenAI, Gemini, Grok, Mistral, DeepSeek, Qwen, Ollama.
+Anthropic has two entries: `claude` (Opus, the default) and `fable` (Claude Fable,
+opt-in, v1.36.0), so the registry holds nine selectable options.
 Each provider is registered with its SDK type, default model, API key env var,
 and optional base URL. The `call_provider()` function dispatches to the correct SDK.
 """
@@ -59,6 +61,21 @@ PROVIDER_REGISTRY = {
         "config_model_key": "anthropic_model",
         "group": "cloud",
         "color": "#7c3aed",
+    },
+    # v1.36.0: Anthropic's most capable model as a second, opt-in Claude option.
+    # Same SDK call and API key as "claude"; never the default — it lists at
+    # twice Opus 5.5's price ($8 / $40 per MTok) and runs longer turns, hence
+    # the larger timeout. Needs 30-day data retention on the Anthropic account.
+    "fable": {
+        "display_name": "Claude Fable",
+        "sdk_type": "anthropic",
+        "default_model": "claude-fable-5-2",
+        "env_var": "ARRAKIS_ANTHROPIC_API_KEY",
+        "base_url": None,
+        "default_timeout": 600.0,
+        "config_model_key": "fable_model",
+        "group": "cloud",
+        "color": "#be185d",
     },
     "openai": {
         "display_name": "ChatGPT",
@@ -175,6 +192,7 @@ _EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 # Per-provider supported effort scales (ascending).
 _PROVIDER_EFFORTS = {
     "claude": ["low", "medium", "high", "xhigh", "max"],
+    "fable": ["low", "medium", "high", "xhigh", "max"],
     "openai": ["none", "minimal", "low", "medium", "high", "xhigh"],
     "mistral": ["low", "medium", "high"],
 }

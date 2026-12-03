@@ -964,7 +964,7 @@ def main():
     # coach
     coach_parser = subparsers.add_parser("coach", help="Generate LLM coaching insights")
     coach_parser.add_argument(
-        "--provider", choices=["claude", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"],
+        "--provider", choices=["claude", "fable", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"],
         help="LLM provider (default: from config)",
     )
     coach_parser.add_argument(
@@ -1020,7 +1020,7 @@ def main():
         help="Username (repeat for multiple). Default: all active players.",
     )
     review_parser.add_argument(
-        "--provider", choices=["claude", "openai", "gemini", "grok",
+        "--provider", choices=["claude", "fable", "openai", "gemini", "grok",
                                "mistral", "deepseek", "qwen", "ollama"],
         help="LLM provider (default: from coaching.default_provider)",
     )
@@ -1040,7 +1040,7 @@ def main():
         help="Username (repeat for multiple). Default: all active players.",
     )
     trend_parser.add_argument(
-        "--provider", choices=["claude", "openai", "gemini", "grok",
+        "--provider", choices=["claude", "fable", "openai", "gemini", "grok",
                                "mistral", "deepseek", "qwen", "ollama"],
         help="LLM provider (default: from coaching.default_provider)",
     )
@@ -1147,7 +1147,7 @@ def main():
     # run-all
     run_all_parser = subparsers.add_parser("run-all", help="Run full pipeline")
     run_all_parser.add_argument("--player", action="append", help="Username(s)")
-    run_all_parser.add_argument("--provider", choices=["claude", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"], help="LLM provider")
+    run_all_parser.add_argument("--provider", choices=["claude", "fable", "openai", "gemini", "grok", "mistral", "deepseek", "qwen", "ollama"], help="LLM provider")
     run_all_parser.add_argument(
         "--history", type=int,
         help="Coaching history depth (default: from config, range 1-20)",

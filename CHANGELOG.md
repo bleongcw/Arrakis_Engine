@@ -4,6 +4,40 @@ All notable changes to ArrakisEngine will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.36.0] - 2026-12-03
+
+### Added
+- **Claude Fable as an opt-in coaching option.** Anthropic's most capable
+  model, Claude Fable 5.2 (`claude-fable-5-2`), is now a second Anthropic entry
+  — provider slug `fable`, shown as **Claude Fable** — in every coaching
+  dropdown (pipeline panel, Coach Game, trend summary, Recent Form Review,
+  Journal), in Settings (default-provider list and a "Claude Fable Model"
+  override, config key `fable_model`) and on the CLI (`--provider fable`).
+  - **Never the default.** Claude (Opus 5.5) stays the default provider; Fable
+    is used only when picked.
+  - Same `ARRAKIS_ANTHROPIC_API_KEY` and the same `_call_anthropic` request as
+    Claude (adaptive thinking, configured effort, named refusals), with a 600s
+    timeout for its longer turns.
+  - Stored as `fable:claude-fable-5-2`, so it sits beside Opus coaching on the
+    same game rather than replacing it.
+  - Verified with a live end-to-end coaching run: 92 seconds at `medium`
+    effort, 12,370 input / 7,938 output tokens (about $0.42 at $8 / $40 per
+    MTok), all fields returned, format compliant. That is roughly three times
+    Opus 5.5's per-game cost, from one game.
+
+### Changed
+- The coaching badge on the game page takes its colour from the shared
+  provider list (it was purple for Claude and green for every other provider),
+  so Claude Fable is distinguishable from Opus.
+
+### Notes
+- Anthropic requires 30-day data retention on the account for Claude Fable 5.2.
+- As with Opus, there is no automatic fallback if the model declines a
+  request; the game page shows the named refusal.
+- Backend tests 814 → **823**.
+
+---
+
 ## [1.35.0] - 2026-12-03
 
 ### Changed

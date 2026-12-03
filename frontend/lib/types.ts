@@ -1,6 +1,6 @@
 // TypeScript interfaces matching the Python API response shapes
 
-export type Provider = "claude" | "openai" | "gemini" | "grok" | "mistral" | "deepseek" | "qwen" | "ollama";
+export type Provider = "claude" | "fable" | "openai" | "gemini" | "grok" | "mistral" | "deepseek" | "qwen" | "ollama";
 
 export interface Player {
   id: number;
@@ -631,6 +631,7 @@ export interface ProviderInfo {
 export interface CoachingSettings {
   default_provider: Provider;
   anthropic_model: string;
+  fable_model: string;
   openai_model: string;
   gemini_model: string;
   grok_model: string;

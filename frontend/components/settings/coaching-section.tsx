@@ -21,6 +21,7 @@ import type { Provider } from "@/lib/types";
 interface CoachingForm {
   default_provider: Provider;
   anthropic_model: string;
+  fable_model: string;
   openai_model: string;
   gemini_model: string;
   grok_model: string;
@@ -48,6 +49,7 @@ const ALL_FOCUS_AREAS = [
 const DEFAULTS: CoachingForm = {
   default_provider: "claude",
   anthropic_model: "claude-opus-5-5",
+  fable_model: "claude-fable-5-2",
   openai_model: "gpt-6.2-astra",
   gemini_model: "gemini-3.8-flash",
   grok_model: "grok-4.7",
@@ -66,6 +68,7 @@ const DEFAULTS: CoachingForm = {
 
 const MODEL_FIELDS: { key: keyof CoachingForm; label: string; placeholder: string }[] = [
   { key: "anthropic_model", label: "Claude Model", placeholder: "claude-opus-5-5" },
+  { key: "fable_model", label: "Claude Fable Model", placeholder: "claude-fable-5-2" },
   { key: "openai_model", label: "ChatGPT Model", placeholder: "gpt-6.2-astra" },
   { key: "gemini_model", label: "Gemini Model", placeholder: "gemini-3.8-flash" },
   { key: "grok_model", label: "Grok Model", placeholder: "grok-4.7" },
@@ -87,6 +90,7 @@ export function CoachingSection() {
           setForm({
             default_provider: (s.coaching.default_provider || DEFAULTS.default_provider) as Provider,
             anthropic_model: s.coaching.anthropic_model || DEFAULTS.anthropic_model,
+            fable_model: s.coaching.fable_model || DEFAULTS.fable_model,
             openai_model: s.coaching.openai_model || DEFAULTS.openai_model,
             gemini_model: s.coaching.gemini_model || DEFAULTS.gemini_model,
             grok_model: s.coaching.grok_model || DEFAULTS.grok_model,

@@ -13,6 +13,8 @@ export interface ProviderMeta {
  */
 export const PROVIDERS: ProviderMeta[] = [
   { slug: "claude",   name: "Claude",          color: "#7c3aed", group: "cloud" },
+  // v1.36.0: Anthropic's most capable model, opt-in (never the default).
+  { slug: "fable",    name: "Claude Fable",    color: "#be185d", group: "cloud" },
   { slug: "openai",   name: "ChatGPT",         color: "#059669", group: "cloud" },
   { slug: "gemini",   name: "Gemini",          color: "#4285f4", group: "cloud" },
   { slug: "grok",     name: "Grok",            color: "#1d9bf0", group: "cloud" },

@@ -5,7 +5,7 @@ Local Python app that pulls games from Chess.com and Lichess, runs Stockfish ana
 and uses reasoning LLMs to generate age-appropriate coaching insights with
 pattern tracking over time. Inspired by Eleanor, Evan, and Estella.
 
-Current release: **v1.35.0** (2026-12-03). See `CHANGELOG.md` for full history.
+Current release: **v1.36.0** (2026-12-03). See `CHANGELOG.md` for full history.
 
 ## Architecture
 - Python 3.11+, SQLite (WAL mode), local Stockfish on Apple Silicon
@@ -50,10 +50,15 @@ Current release: **v1.35.0** (2026-12-03). See `CHANGELOG.md` for full history.
 
 ## Key Configuration
 - Stockfish: depth 22, 6 threads, 512MB hash, path configured in `config.yaml`
-- LLM: unified provider abstraction (`src/llm_providers.py`) supporting 8 providers:
+- LLM: unified provider abstraction (`src/llm_providers.py`) supporting 8 providers
+  (9 selectable options — Anthropic has two: `claude` and the opt-in `fable`, v1.36.0):
   - **Cloud (v1.35.0 defaults — current model in each provider's established tier, not always its priciest; OpenAI is the exception, on the Astra flagship by owner's choice):** Claude (`claude-opus-5-5`), ChatGPT (`gpt-6.2-astra`),
     Gemini (`gemini-3.8-flash`), Grok (`grok-4.7`), Mistral (`mistral-large-4`, pinned — Medium 3.5 deprecated 2026-10-31),
     DeepSeek (`deepseek-v4-pro`), Qwen (`qwen3.8-max`)
+  - **Claude Fable (v1.36.0, opt-in, never the default):** provider slug `fable`
+    → `claude-fable-5-2`, config key `fable_model`, same `ARRAKIS_ANTHROPIC_API_KEY`
+    and `_call_anthropic` path as `claude`, 600s timeout; stored as
+    `fable:<model>` so it sits beside Opus coaching on the same game
   - **Local:** Ollama (`deepseek-r1:8b`) — no API key required
 - Reasoning models are required (convention, not code-enforced — see below)
 - Reasoning effort (v1.27.0): `coaching.reasoning_effort` (default `medium` since
@@ -231,7 +236,7 @@ ArrakisEngine/
 │   └── screenshots/           # Architecture diagram + UI screenshots
 ├── data/
 │   └── chess_coach.db         # SQLite database (auto-created, gitignored)
-├── tests/                     # Backend pytest suite (814 tests across 3 tiers)
+├── tests/                     # Backend pytest suite (823 tests across 3 tiers)
 └── reports/                   # Generated coach reports (gitignored)
 ```
 
@@ -378,7 +383,7 @@ harvest + report).
 
 ## Testing
 
-**~1052 tests total** — 814 backend (pytest, three tiers via `pyproject.toml`
+**~1061 tests total** — 823 backend (pytest, three tiers via `pyproject.toml`
 markers) + 238 frontend (Vitest). Integration (`-m integration`, needs Stockfish)
 and live (`-m live`, needs an LLM key) tiers are excluded by default.
 
