@@ -48,9 +48,9 @@ const ALL_FOCUS_AREAS = [
 
 const DEFAULTS: CoachingForm = {
   default_provider: "claude",
-  anthropic_model: "claude-opus-5-5",
+  anthropic_model: "claude-opus-5-6",
   fable_model: "claude-fable-5-2",
-  openai_model: "gpt-6.2-astra",
+  openai_model: "gpt-6.3-astra",
   gemini_model: "gemini-3.8-flash",
   grok_model: "grok-4.7",
   mistral_model: "mistral-large-4",
@@ -67,9 +67,9 @@ const DEFAULTS: CoachingForm = {
 };
 
 const MODEL_FIELDS: { key: keyof CoachingForm; label: string; placeholder: string }[] = [
-  { key: "anthropic_model", label: "Claude Model", placeholder: "claude-opus-5-5" },
+  { key: "anthropic_model", label: "Claude Model", placeholder: "claude-opus-5-6" },
   { key: "fable_model", label: "Claude Fable Model", placeholder: "claude-fable-5-2" },
-  { key: "openai_model", label: "ChatGPT Model", placeholder: "gpt-6.2-astra" },
+  { key: "openai_model", label: "ChatGPT Model", placeholder: "gpt-6.3-astra" },
   { key: "gemini_model", label: "Gemini Model", placeholder: "gemini-3.8-flash" },
   { key: "grok_model", label: "Grok Model", placeholder: "grok-4.7" },
   { key: "mistral_model", label: "Mistral Model", placeholder: "mistral-large-4" },

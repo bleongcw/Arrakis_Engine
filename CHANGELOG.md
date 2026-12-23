@@ -4,6 +4,41 @@ All notable changes to ArrakisEngine will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.37.0] - 2026-12-23
+
+### Changed
+- **Claude coaching model → Opus 5.6 (`claude-opus-5-6`)**, from
+  `claude-opus-5-5`. Same list price ($4 / $20 per million tokens). No request
+  code changed: Arrakis sends one plain message per game with adaptive
+  thinking and an explicit effort level, and none of Opus 5.6's breaking
+  changes (schema enforcement, history editing, forced tool use, fast mode)
+  apply to that. Verified with a live end-to-end coaching run: 63 seconds at
+  `medium` effort, 14,405 input and 7,380 output tokens (about $0.21), all
+  fields returned, format compliant.
+- **ChatGPT coaching model → GPT-6.3 Astra (`gpt-6.3-astra`)**, from
+  `gpt-6.2-astra`. Same list price ($8 / $40). Same Responses API call.
+  Verified on the same game: 55 seconds at `medium` effort, 10,320 input and
+  2,010 output tokens (about $0.16), all fields returned, format compliant.
+- Defaults updated in `PROVIDER_REGISTRY`, the settings API fallback, the
+  Settings form and `config.yaml.example`. The live-tier tests
+  (`pytest -m live`) now target the new models.
+- README: the cost warning and per-game estimates are re-measured. The prompt
+  is larger than the old text said (roughly 9,000–15,000 input tokens), so the
+  Claude estimate rises to about $0.10–0.25 per game; this reflects better
+  measurement, not a price change. Opus 5.5 and GPT-6.2 Astra are listed as
+  still-available alternatives.
+
+### Notes
+- **Claude Opus 5.6 requires 30-day data retention** on the Anthropic account,
+  which Opus 5.5 did not. An account under zero data retention gets a 400
+  error; set `anthropic_model: claude-opus-5-5` to stay on the previous model.
+- **Existing installs keep their `config.yaml` values.** If yours pins
+  `anthropic_model` or `openai_model`, change them there (or in Settings →
+  Coaching → Model Overrides) to move to the new models.
+- Existing coaching is untouched. Coaching is stored per `provider:model`, so
+  a game re-coached with a new model keeps its earlier coaching alongside.
+- Claude Fable (`claude-fable-5-2`) and the other providers are unchanged.
+
 ## [1.36.0] - 2026-12-03
 
 ### Added

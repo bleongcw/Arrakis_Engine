@@ -114,11 +114,11 @@ class TestResolveModel:
 
     def test_default_model_used_when_no_config(self):
         result = resolve_model("claude", None, None)
-        assert result == "claude-opus-5-5"
+        assert result == "claude-opus-5-6"
 
     def test_default_model_used_when_config_key_missing(self):
         result = resolve_model("claude", None, {"openai_model": "gpt-6.2-astra"})
-        assert result == "claude-opus-5-5"
+        assert result == "claude-opus-5-6"
 
     def test_unknown_provider_raises(self):
         with pytest.raises(ValueError, match="Unknown provider"):

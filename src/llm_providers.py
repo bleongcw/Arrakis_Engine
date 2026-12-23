@@ -54,7 +54,7 @@ PROVIDER_REGISTRY = {
     "claude": {
         "display_name": "Claude",
         "sdk_type": "anthropic",
-        "default_model": "claude-opus-5-5",
+        "default_model": "claude-opus-5-6",
         "env_var": "ARRAKIS_ANTHROPIC_API_KEY",
         "base_url": None,
         "default_timeout": 300.0,  # Opus with extended thinking needs more time
@@ -64,7 +64,7 @@ PROVIDER_REGISTRY = {
     },
     # v1.36.0: Anthropic's most capable model as a second, opt-in Claude option.
     # Same SDK call and API key as "claude"; never the default — it lists at
-    # twice Opus 5.5's price ($8 / $40 per MTok) and runs longer turns, hence
+    # twice Opus 5.6's price ($8 / $40 per MTok) and runs longer turns, hence
     # the larger timeout. Needs 30-day data retention on the Anthropic account.
     "fable": {
         "display_name": "Claude Fable",
@@ -80,10 +80,10 @@ PROVIDER_REGISTRY = {
     "openai": {
         "display_name": "ChatGPT",
         "sdk_type": "openai_responses",
-        "default_model": "gpt-6.2-astra",
+        "default_model": "gpt-6.3-astra",
         "env_var": "ARRAKIS_OPENAI_API_KEY",
         "base_url": None,
-        "default_timeout": 600.0,  # Reasoning model (GPT-6.2 Astra); a ~6200-token coaching prompt with trajectory injection runs 2-5 minutes, and longer at high/xhigh effort — keep generous headroom
+        "default_timeout": 600.0,  # Reasoning model (GPT-6.3 Astra); a ~6200-token coaching prompt with trajectory injection runs 2-5 minutes, and longer at high/xhigh effort — keep generous headroom
         "config_model_key": "openai_model",
         "group": "cloud",
         "color": "#059669",
@@ -229,9 +229,9 @@ def _call_anthropic(prompt: str, model: str, api_key: str,
     """Call Anthropic Claude API with adaptive thinking.
 
     `effort` (e.g. "medium"/"max") sets `output_config.effort` — the reasoning-depth
-    control on Opus 5.5 (thinking is always on there; `thinking={"type":"adaptive"}`
+    control on Opus 5.5 and 5.6 (thinking is always on there; `thinking={"type":"adaptive"}`
     is equivalent to omitting it, and disabling it or sending `budget_tokens`
-    returns a 400). Opus 5.5's API default effort is `medium`, one level below
+    returns a 400). Their API default effort is `medium`, one level below
     Opus 5's `high` — `call_provider` always passes the configured effort, so
     the depth never silently depends on that default.
     """
@@ -270,7 +270,7 @@ def _call_openai_responses(prompt: str, model: str, api_key: str,
                            timeout: float = 120.0, effort: str | None = None) -> str:
     """Call OpenAI Responses API (for ChatGPT reasoning models).
 
-    `effort` (e.g. "xhigh") sets `reasoning.effort` — GPT-6.2 Astra's reasoning
+    `effort` (e.g. "xhigh") sets `reasoning.effort` — GPT-6.3 Astra's reasoning
     depth control.
     """
     from openai import OpenAI

@@ -1397,8 +1397,8 @@ class TestCoachingSettingsAPI:
 
     def test_get_returns_new_model_defaults(self, live_server):
         c = api_get(live_server, "/api/settings")["coaching"]
-        assert c["anthropic_model"] == "claude-opus-5-5"
-        assert c["openai_model"] == "gpt-6.2-astra"
+        assert c["anthropic_model"] == "claude-opus-5-6"
+        assert c["openai_model"] == "gpt-6.3-astra"
         assert c["reasoning_effort"] == "medium"
 
     def test_put_persists_reasoning_effort(self, live_server, tmp_path, monkeypatch):

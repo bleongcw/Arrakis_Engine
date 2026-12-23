@@ -1,6 +1,6 @@
 # Arrakis Engine Roadmap
 
-*Updated 2026-12-03 — current release v1.36.0*
+*Updated 2026-12-23 — current release v1.37.0*
 
 This is the public-facing roadmap. The full release history is in
 [CHANGELOG.md](CHANGELOG.md); architectural details are in
@@ -157,6 +157,11 @@ provider.
   "Evan Leong") matched nothing and silently defaulted to White, inverting the
   result and recording the player as their own opponent. Names now match as bags
   of words, and an unmatched name **fails the import instead of guessing** a side.
+
+### Newest Claude Opus and ChatGPT Astra (v1.37.0, 2026-12-23)
+- **Claude coaching moves to Opus 5.6 and ChatGPT coaching to GPT-6.3 Astra**,
+  the newest model in each family, at the same list prices as before. Both
+  were checked with a live coaching run on the same game.
 
 ### Claude Fable as an option (v1.36.0, 2026-12-03)
 - **Claude Fable 5.2, Anthropic's most capable model, can now be picked** from
@@ -330,9 +335,9 @@ Non-reasoning models produce shallow, generic feedback.
 
 | Provider | Model | Type | Status |
 |---|---|---|---|
-| Anthropic | `claude-opus-5-5` | Cloud / Reasoning | Active (default) |
+| Anthropic | `claude-opus-5-6` | Cloud / Reasoning | Active (default) |
 | Anthropic (Claude Fable) | `claude-fable-5-2` | Cloud / Reasoning | Active (opt-in) |
-| OpenAI | `gpt-6.2-astra` | Cloud / Reasoning | Active |
+| OpenAI | `gpt-6.3-astra` | Cloud / Reasoning | Active |
 | Google | `gemini-3.8-flash` | Cloud / Reasoning | Active |
 | xAI | `grok-4.7` | Cloud / Reasoning | Active |
 | Mistral | `mistral-large-4` | Cloud / Reasoning | Active |

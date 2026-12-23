@@ -2615,7 +2615,7 @@ class TestJournalEntryCreation:
         assert rows[0]["kind"] == "review"
         assert rows[0]["platform"] == "chess.com"
         assert rows[0]["body"] == "Review body."
-        assert rows[0]["provider"] == "openai:gpt-6.2-astra"
+        assert rows[0]["provider"] == "openai:gpt-6.3-astra"
 
     def test_second_review_accumulates(self, db_path):
         """Calling compute_recent_form_review twice produces TWO journal rows,

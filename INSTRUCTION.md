@@ -38,7 +38,7 @@ chess.com or Lichess account credentials needed (just usernames).
 | **Python 3.11 or 3.12** | The backend is Python. | `python3 --version` to check; install via `brew install python@3.12` or [python.org](https://python.org) |
 | **Stockfish 16+** | The chess engine that does the analysis. | `brew install stockfish` (see Step 2 below for a faster build) |
 | **Node.js 24 + pnpm 10** | The web dashboard is Next.js. | `brew install node`, then `corepack enable && corepack prepare pnpm@10 --activate` |
-| **An Anthropic API key** | For the AI coaching layer. Claude (Opus 5.5) is the recommended default — strong reasoning, reliable structured output, and a warm coaching tone. | [platform.claude.com](https://platform.claude.com) → API Keys. Budget ~$5–10/month for a kid playing 5–10 rated games per week. |
+| **An Anthropic API key** | For the AI coaching layer. Claude (Opus 5.6) is the recommended default — strong reasoning, reliable structured output, and a warm coaching tone. | [platform.claude.com](https://platform.claude.com) → API Keys. Budget ~$5–10/month for a kid playing 5–10 rated games per week. |
 | **A chess.com or Lichess username** | What gets analyzed. You don't need passwords — only public-game data is pulled. | Your kid's existing account |
 
 Other LLM providers (ChatGPT, Gemini, Grok, Mistral, DeepSeek, Qwen,
@@ -156,7 +156,7 @@ players:
 
 coaching:
   default_provider: claude                  # ← Claude is the recommended default (v1.35.0)
-  anthropic_model: claude-opus-5-5          # Claude Opus 5.5 — see README "Choosing a model"
+  anthropic_model: claude-opus-5-6          # Claude Opus 5.6 — see README "Choosing a model"
   reasoning_effort: medium                  # low | medium | high | xhigh | max (v1.27.0)
   coaching_history_count: 5                 # how many recent games the coach "remembers"
   coaching_trajectory_enabled: true         # v1.8.0 — let the coach see player's 30-day trends
@@ -342,7 +342,7 @@ Edit `config.yaml`:
 ```yaml
 coaching:
   default_provider: openai       # or gemini / grok / mistral / deepseek / qwen / ollama
-  openai_model: gpt-6.2-astra    # ChatGPT's default model in Arrakis (the Astra flagship)
+  openai_model: gpt-6.3-astra    # ChatGPT's default model in Arrakis (the Astra flagship)
 ```
 
 Add the matching API key to `.env`:
@@ -402,15 +402,15 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 ## Cost expectations
 
 For a single kid playing 5–10 rated games per week, coached with
-Claude Opus 5.5:
+Claude Opus 5.6:
 
 | Step | Frequency | Cost |
 |---|---|---|
 | Harvesting games | Per pipeline run | Free (public chess.com / Lichess API) |
 | Stockfish analysis | Per game | Free (local) |
-| Claude coaching | Per game | ~$0.05–0.15 |
+| Claude coaching | Per game | ~$0.10–0.25 |
 | Trend summary | On demand | ~$0.10 |
-| **Monthly total** | ~30 games | **~$2–5** |
+| **Monthly total** | ~30 games | **~$3–8** |
 
 For a family with three kids playing across multiple platforms,
 budget $10–15/month. Setting a spend limit in the Claude Console is

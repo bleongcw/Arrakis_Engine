@@ -377,9 +377,9 @@ analysis:
 
 coaching:
   default_provider: claude            # claude | fable | openai | gemini | grok | mistral | deepseek | qwen | ollama
-  anthropic_model: claude-opus-5-5
+  anthropic_model: claude-opus-5-6
   fable_model: claude-fable-5-2         # optional — the opt-in "Claude Fable" option (same Anthropic key)
-  openai_model: gpt-6.2-astra
+  openai_model: gpt-6.3-astra
   gemini_model: gemini-3.8-flash        # optional — requires ARRAKIS_GOOGLE_API_KEY
   grok_model: grok-4.7                  # optional — requires ARRAKIS_XAI_API_KEY
   mistral_model: mistral-large-4       # optional — requires ARRAKIS_MISTRAL_API_KEY
@@ -481,7 +481,7 @@ python main.py coach --limit 5
 python main.py coach --provider openai --limit 5
 ```
 
-> **LLM Cost Warning:** Each coaching call sends a detailed prompt (~3,000–7,000 tokens) and receives a structured response (~2,000–4,000 tokens). At current API pricing, coaching a single game costs approximately **$0.05–0.15 with Claude** (Opus 5.5, the default provider) and **$0.10–0.30 with ChatGPT** (GPT-6.2 Astra; one measured game used about 9,100 input and 1,800 output tokens, $0.14). For a backlog of 400+ games, this can add up to **$20–60 with Claude or $40–120 with ChatGPT**. See [Choosing a model](#choosing-a-model). Start with `--limit 5` to verify quality and estimate your costs before running large batches. **Ollama is free** — it runs locally with no API costs.
+> **LLM Cost Warning:** Each coaching call sends a detailed prompt (~9,000–15,000 tokens, depending on game length and the provider's tokenizer) and receives a structured response (~2,000–8,000 tokens, including the model's reasoning). At current API pricing, coaching a single game costs approximately **$0.10–0.25 with Claude** (Opus 5.6, the default provider; one measured game used about 14,400 input and 7,400 output tokens, $0.21) and **$0.10–0.30 with ChatGPT** (GPT-6.3 Astra; the same game used about 10,300 input and 2,000 output tokens, $0.16). For a backlog of 400+ games, this can add up to **$40–100 with Claude or $40–120 with ChatGPT**. See [Choosing a model](#choosing-a-model). Start with `--limit 5` to verify quality and estimate your costs before running large batches. **Ollama is free** — it runs locally with no API costs.
 
 > **Rate limits:** Cloud providers have tokens-per-minute caps that depend on your account tier (low OpenAI tiers can be as tight as ~10,000 TPM). Use `--limit 5` per batch to avoid 429 errors. Claude typically has higher throughput — `--limit 10-20` is safe. Ollama has no rate limits but is slower (~30–90s per game depending on model size).
 
@@ -626,18 +626,18 @@ Chess coaching demands multi-step reasoning at every level:
 
 ### Choosing a model
 
-Arrakis ships with one recommended model per provider. **Claude (Opus 5.5) is
+Arrakis ships with one recommended model per provider. **Claude (Opus 5.6) is
 the default provider** — it is pre-selected in every coaching dropdown and used
 by scheduled runs unless you choose another. You only need an API key for the
 provider you want to use; the rest can stay unconfigured.
 
-**Default models (v1.36.0, December 2026):**
+**Default models (v1.37.0, December 2026):**
 
 | Provider | Default model | API identifier | List price per 1M tokens (in / out) | Verified |
 |---|---|---|---|---|
-| Anthropic | Claude Opus 5.5 | `claude-opus-5-5` | $4 / $20 | Live coaching run |
+| Anthropic | Claude Opus 5.6 | `claude-opus-5-6` | $4 / $20 | Live coaching run |
 | Anthropic — *Claude Fable* (opt-in, not a default) | Claude Fable 5.2 | `claude-fable-5-2` | $8 / $40 | Live coaching run |
-| OpenAI | GPT-6.2 Astra | `gpt-6.2-astra` | $8 / $40 | Live coaching run |
+| OpenAI | GPT-6.3 Astra | `gpt-6.3-astra` | $8 / $40 | Live coaching run |
 | Google | Gemini 3.8 Flash | `gemini-3.8-flash` | $0.75 / $3.75 (intro price to 31 Dec 2026) | Vendor docs only |
 | xAI | Grok 4.7 | `grok-4.7` | $2 / $6 | Vendor docs only |
 | Mistral | Mistral Large 4 | `mistral-large-4` | $0.70 / $2.10 | Vendor docs only |
@@ -660,13 +660,15 @@ cost warning under [CLI Commands](#cli-commands) for per-game estimates.
 that follows the structured coaching format reliably. For most providers it is
 the model in the tier Arrakis has always used, priced to suit coaching every
 game a child plays, rather than the provider's most expensive model. **OpenAI
-is the exception:** since v1.35.0 its default is the flagship, GPT-6.2 Astra
-($8 / $40). The mid-priced Sol models were the OpenAI default until v1.34, but
+is the exception:** since v1.35.0 its default is the flagship Astra tier, currently
+GPT-6.3 Astra ($8 / $40). The mid-priced Sol models were the OpenAI default until v1.34, but
 the maintainers found their coaching not good enough for Arrakis and no longer
 recommend them. The alternatives:
 
 | Provider | Also available | How it compares with the default |
 |---|---|---|
+| Anthropic | Claude Opus 5.5 (`claude-opus-5-5`) | The previous default, at the same price. Use it if your Anthropic account runs under zero data retention, which Opus 5.6 does not accept |
+| OpenAI | GPT-6.2 Astra (`gpt-6.2-astra`) | The previous default, at the same price |
 | OpenAI | GPT-6.2 Sol (`gpt-6.2-sol`) | About a quarter of Astra's price ($2 / $10), but **not recommended**: Sol's coaching was judged not good enough for Arrakis |
 | Google | Gemini 4 Argon / Carbon (`gemini-4-argon`, `gemini-4-carbon`) | New reasoning flagships at $2 / $10 introductory pricing; the price after 30 Nov 2026 isn't published |
 | Alibaba | Qwen 4 Max preview (`qwen4-max-preview`) | Preview, and only available on Alibaba's Token Plan |
@@ -679,10 +681,10 @@ coaching dropdown and in `--provider fable` on the command line. It is never
 the default. It uses the same Anthropic API key as Claude, so there is nothing
 extra to set up, and its coaching is stored separately (`fable:claude-fable-5-2`)
 so you can compare it with Opus on the same game. Things to know before using
-it: it lists at twice Opus 5.5's price and used more output tokens in testing,
-so expect roughly three times Opus's cost per game (one measured game: 92
-seconds, about 12,400 input and 7,900 output tokens, $0.42); and Anthropic
-requires 30-day data retention on the account for this model.
+it: it lists at twice Opus 5.6's price, so expect at least twice Opus's cost
+per game (one measured game: 92 seconds, about 12,400 input and 7,900 output
+tokens, $0.42); and Anthropic requires 30-day data retention on the account
+for this model, as it does for Claude Opus 5.6.
 
 **Changing a model.** Two ways, both take effect on the next coaching run:
 

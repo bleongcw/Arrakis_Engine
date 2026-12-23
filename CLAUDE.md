@@ -5,7 +5,7 @@ Local Python app that pulls games from Chess.com and Lichess, runs Stockfish ana
 and uses reasoning LLMs to generate age-appropriate coaching insights with
 pattern tracking over time. Inspired by Eleanor, Evan, and Estella.
 
-Current release: **v1.36.0** (2026-12-03). See `CHANGELOG.md` for full history.
+Current release: **v1.37.0** (2026-12-23). See `CHANGELOG.md` for full history.
 
 ## Architecture
 - Python 3.11+, SQLite (WAL mode), local Stockfish on Apple Silicon
@@ -52,7 +52,7 @@ Current release: **v1.36.0** (2026-12-03). See `CHANGELOG.md` for full history.
 - Stockfish: depth 22, 6 threads, 512MB hash, path configured in `config.yaml`
 - LLM: unified provider abstraction (`src/llm_providers.py`) supporting 8 providers
   (9 selectable options — Anthropic has two: `claude` and the opt-in `fable`, v1.36.0):
-  - **Cloud (v1.35.0 defaults — current model in each provider's established tier, not always its priciest; OpenAI is the exception, on the Astra flagship by owner's choice):** Claude (`claude-opus-5-5`), ChatGPT (`gpt-6.2-astra`),
+  - **Cloud (v1.37.0 defaults — current model in each provider's established tier, not always its priciest; OpenAI is the exception, on the Astra flagship by owner's choice):** Claude (`claude-opus-5-6`, needs 30-day data retention on the Anthropic account), ChatGPT (`gpt-6.3-astra`),
     Gemini (`gemini-3.8-flash`), Grok (`grok-4.7`), Mistral (`mistral-large-4`, pinned — Medium 3.5 deprecated 2026-10-31),
     DeepSeek (`deepseek-v4-pro`), Qwen (`qwen3.8-max`)
   - **Claude Fable (v1.36.0, opt-in, never the default):** provider slug `fable`
@@ -105,7 +105,7 @@ Current release: **v1.36.0** (2026-12-03). See `CHANGELOG.md` for full history.
   canonical `https://lichess.org/<id>` from the `GameId` header (else the ID in
   `Site`) — never `Site` verbatim. `game_url` is the dedup key, and Lichess's
   switch to `https://lichess.org/game/<id>` re-imported every recent game.
-- Claude refusals (v1.33.0): Opus 5.5 runs broader safety classifiers; a decline
+- Claude refusals (v1.33.0): Opus 5.5 and later run broader safety classifiers; a decline
   is an HTTP 200 with `stop_reason: "refusal"` and no text. `_call_anthropic`
   raises `<model> declined the request (category: …)` so it lands in
   `games.coaching_error` instead of the opaque "No text content". No automatic

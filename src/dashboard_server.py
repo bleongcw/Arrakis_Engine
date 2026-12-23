@@ -683,9 +683,9 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
             },
             "coaching": {
                 "default_provider": coaching.get("default_provider", "claude"),
-                "anthropic_model": coaching.get("anthropic_model", "claude-opus-5-5"),
+                "anthropic_model": coaching.get("anthropic_model", "claude-opus-5-6"),
                 "fable_model": coaching.get("fable_model", "claude-fable-5-2"),
-                "openai_model": coaching.get("openai_model", "gpt-6.2-astra"),
+                "openai_model": coaching.get("openai_model", "gpt-6.3-astra"),
                 "gemini_model": coaching.get("gemini_model", "gemini-3.8-flash"),
                 "grok_model": coaching.get("grok_model", "grok-4.7"),
                 "mistral_model": coaching.get("mistral_model", "mistral-large-4"),
