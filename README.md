@@ -978,7 +978,7 @@ Arrakis_Engine/
 ├── docs/
 │   ├── architecture.md        # Tracked: contributor architecture reference
 │   └── screenshots/           # Architecture diagram and screenshots
-├── tests/                 # Backend test suite (823 tests across 3 tiers)
+├── tests/                 # Backend test suite (834 tests across 3 tiers)
 │   ├── conftest.py        # Shared fixtures (db, player, stockfish, llm)
 │   ├── test_models.py                # Schema, ensure_player, migrations, _slugify (v1.16.1)
 │   ├── test_harvester.py
@@ -1023,14 +1023,14 @@ Arrakis_Engine/
 
 ## Running Tests
 
-**~1061 tests total** — 823 backend (pytest) + 238 frontend (Vitest). Backend tests are organized into three tiers using pytest markers; integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default. Frontend tests run in a few seconds and cover the chess + chart + motif helper libraries, the `use-chess-navigation` hook, and the component suites.
+**~1072 tests total** — 834 backend (pytest) + 238 frontend (Vitest). Backend tests are organized into three tiers using pytest markers; integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default. Frontend tests run in a few seconds and cover the chess + chart + motif helper libraries, the `use-chess-navigation` hook, and the component suites.
 
 ### Commands
 
 ```bash
 # Unit tests only (default — fast, no external dependencies)
 python -m pytest tests/ -v
-# → 823 tests in ~65s, all mocked
+# → 834 tests in ~65s, all mocked
 
 # Stockfish integration tests (requires Stockfish binary)
 python -m pytest tests/ -m integration -v
@@ -1048,7 +1048,7 @@ cd frontend && npx next build      # type-check
 
 ### Test Coverage by Module
 
-**Unit tests** (823 backend tests — all mocked, no external dependencies):
+**Unit tests** (834 backend tests — all mocked, no external dependencies):
 
 | File | Tests | Coverage |
 |------|-------|---------|
@@ -1060,12 +1060,12 @@ cd frontend && npx next build      # type-check
 | `test_tiers.py` | 21 | Rating→tier boundary mapping (Beginner→Expert), tier-specific move thresholds, config validation |
 | `test_report.py` | 10 | Report generation (weekly/monthly), ACPL interpretation thresholds, time control tables, missing data handling |
 | `test_dashboard_server.py` | 79 | HTTP endpoints (players/games/status/patterns/hunt/tournament), filtering (result, time class, date range, player), game edit endpoints (ratings/classification/PGN), concurrent settings writes, loopback bind, 404 |
-| `test_hunter.py` | 49 | Hunter Mode opponent profiles, cache/accumulation, Deep Scan aggregation + incremental skip (v1.20.0) |
+| `test_hunter.py` | 52 | Hunter Mode opponent profiles, cache/accumulation, Deep Scan aggregation + incremental skip (v1.20.0), Deep Scan surviving a per-game engine failure (v1.37.1) |
 | `test_tournament.py` | 15 | Tournament Prep roster CRUD + combined opening/blind-spot analysis (v1.21.0) |
 | `test_llm_providers.py` | 88 | Provider registry validation (8 providers), thinking tag stripping, model resolution (explicit/config/default), provider dispatch (Anthropic/OpenAI/Google/Mistral/Ollama), API key detection, availability listing |
 | `test_scheduler.py` | 10 | 4-step pipeline execution (harvest→analyze→patterns→coach), player filter passthrough, cancel event propagation, provider passthrough, progress update verification (1/4–4/4), Stockfish validation |
 | `test_motifs.py` | 42 | The 12 tactical-motif detectors (fork, pin, skewer, … zugzwang) incl. skewer calibration (v1.14.0/v1.17.0) |
-| `test_pgn_io.py` | 23 | PGN import (parse, legality validation, colour inference incl. FIDE names, ingest) and raw/annotated export (v1.24.0+) |
+| `test_pgn_io.py` | 31 | PGN import (parse, legality validation, starting-position validation (v1.37.1), colour inference incl. FIDE names, ingest) and raw/annotated export (v1.24.0+) |
 | `test_trap_matcher.py` | 34 | Trap library loading and trap matching against played games (v1.4.0) |
 | `test_dev_runner.py` | 30 | `serve` orchestration: pnpm/corepack resolution, process-group start/stop, ready-line detection (v1.5.0) |
 | `test_main_cli.py` | 24 | CLI subcommand dispatch and slug resolution for `--player` |

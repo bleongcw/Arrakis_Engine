@@ -4,6 +4,49 @@ All notable changes to ArrakisEngine will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.37.1] - 2026-12-27
+
+Two fixes prompted by Stockfish 19, which now exits ("CRITICAL ERROR") when
+given a position or move it considers invalid, where earlier versions carried
+on. Normal analysis is unaffected: games replayed from the standard starting
+position are always valid. Arrakis works with Stockfish 16 and later; these
+fixes matter on 19.
+
+### Fixed
+- **PGN import refuses an impossible starting position.** A PGN with a custom
+  `[FEN]` header describing a position the engine cannot analyse (a missing
+  king, the side not to move in check, a pawn on the first or last rank, too
+  many pieces) was imported, then failed in analysis with "engine process died
+  unexpectedly" and was retried until the attempts ran out. `parse_pgn` now
+  rejects it up front with the reason, e.g. *"Invalid starting position in the
+  PGN's FEN header: no black king."* In a multi-game import the game is
+  reported as skipped and the others still import.
+  - Unusual but analysable positions are still accepted: odds games, and
+    hand-written FENs with stale castling rights or a stale en-passant square
+    (the chess library removes those before the engine sees them; verified
+    against Stockfish 19).
+- **Hunter Deep Scan no longer stops at the first game that fails.** If the
+  engine fails on one opponent game, that game is logged, counted in a new
+  `failed` field of the scan result, and left un-analysed so a later scan can
+  retry it; the remaining games are still scanned. The `hunt-scan` CLI prints
+  the count when it is not zero.
+- **Deep Scan engine cleanup.** Once the engine process has died,
+  `engine.quit()` raises as well; `analyze_opponent_game` now guards that call
+  (as the analyzer has since v1.29.0) so the cleanup error cannot replace the
+  real one.
+
+### Tests
+- 11 new backend tests (834 total): starting-position rejection and
+  acceptance cases in `test_pgn_io.py`, and Deep Scan failure handling plus
+  cleanup in `test_hunter.py`. Also checked end to end with a real Stockfish
+  19 Deep Scan over two normal games and one impossible-position game
+  (2 analysed, 1 failed, scan completed).
+
+### Notes
+- A game already in the database that starts from an impossible position is
+  not affected by the import check; its analysis still ends in `error` after
+  the usual retries.
+
 ## [1.37.0] - 2026-12-23
 
 ### Changed

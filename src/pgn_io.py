@@ -31,6 +31,11 @@ class PgnParseError(ValueError):
     """Raised when a PGN cannot be parsed or replayed legally."""
 
 
+# v1.37.1: python-chess flags these two on a custom [FEN] start position, but
+# strips them from the FEN it sends the engine, so the game still analyses.
+_HARMLESS_START_FLAGS = chess.STATUS_BAD_CASTLING_RIGHTS | chess.STATUS_INVALID_EP_SQUARE
+
+
 @dataclass
 class ParsedGame:
     """Everything ingest needs to write a row into `games`."""
@@ -255,8 +260,23 @@ def _parsed_from_game(
 
     headers = {k: v for k, v in game.headers.items()}
 
-    # Replay every move to confirm legality. python-chess raises on illegal SAN.
     board = game.board()
+
+    # v1.37.1: refuse a starting position the engine cannot analyse (only
+    # reachable through a custom [FEN] header). Stockfish 19 exits on one
+    # ("CRITICAL ERROR"), which surfaced later as an unexplained analysis
+    # failure, retried until the attempts ran out.
+    problems = board.status() & ~_HARMLESS_START_FLAGS
+    if problems:
+        reasons = ", ".join(
+            flag.name.replace("_", " ").lower()
+            for flag in chess.Status if flag in problems
+        )
+        raise PgnParseError(
+            f"Invalid starting position in the PGN's FEN header: {reasons}."
+        )
+
+    # Replay every move to confirm legality. python-chess raises on illegal SAN.
     move_count = 0
     try:
         for move in game.mainline_moves():

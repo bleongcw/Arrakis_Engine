@@ -1,6 +1,6 @@
 # Arrakis Engine Roadmap
 
-*Updated 2026-12-23 — current release v1.37.0*
+*Updated 2026-12-27 — current release v1.37.1*
 
 This is the public-facing roadmap. The full release history is in
 [CHANGELOG.md](CHANGELOG.md); architectural details are in
@@ -157,6 +157,11 @@ provider.
   "Evan Leong") matched nothing and silently defaulted to White, inverting the
   result and recording the player as their own opponent. Names now match as bags
   of words, and an unmatched name **fails the import instead of guessing** a side.
+
+### Ready for Stockfish 19 (v1.37.1, 2026-12-27)
+- **Stockfish 19 quits when given an impossible position.** Importing a PGN
+  that starts from one is now refused with the reason, and one such game in
+  an opponent Deep Scan no longer stops the rest of the scan.
 
 ### Newest Claude Opus and ChatGPT Astra (v1.37.0, 2026-12-23)
 - **Claude coaching moves to Opus 5.6 and ChatGPT coaching to GPT-6.3 Astra**,

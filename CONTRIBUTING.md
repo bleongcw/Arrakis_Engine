@@ -31,8 +31,8 @@ Thank you for your interest in contributing to ArrakisEngine! This document prov
 
 ### Running Tests
 
-**~1061 tests total**: 823 backend (pytest, three tiers via `pyproject.toml`
-markers) + 238 frontend (Vitest). Counts as of v1.37.0.
+**~1072 tests total**: 834 backend (pytest, three tiers via `pyproject.toml`
+markers) + 238 frontend (Vitest). Counts as of v1.37.1.
 
 **Backend (pytest):**
 

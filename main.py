@@ -272,6 +272,9 @@ def cmd_hunt_scan(args, config):
 
     print(f"Analyzed {result['analyzed']} new game(s) "
           f"(skipped {result['skipped']}, {result['candidates']} candidates).")
+    if result.get("failed"):
+        print(f"{result['failed']} game(s) could not be analyzed and were "
+              f"left for a later scan — see the log for the reason.")
     summary = compute_opponent_motif_summary(opponent, platform, db_path)
     if not summary or not summary.get("top_missed"):
         print("No tactical blind spots detected yet.")

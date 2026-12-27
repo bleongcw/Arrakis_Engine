@@ -312,3 +312,47 @@ def test_build_bulk_pgn_joins_games():
 
 def test_build_bulk_pgn_empty():
     assert build_bulk_pgn([]) == ""
+
+
+# ---------- starting-position validation (v1.37.1) ----------
+
+def _fen_pgn(fen, moves):
+    return (f'[White "alice"]\n[Black "bob"]\n[Result "1-0"]\n'
+            f'[SetUp "1"]\n[FEN "{fen}"]\n\n{moves} 1-0\n')
+
+
+@pytest.mark.parametrize("fen, moves, reason", [
+    ("8/8/8/8/8/8/PPPPPPPP/4K3 w - - 0 1", "1. e4", "no black king"),
+    ("4k3/8/8/8/8/8/4R3/4K3 w - - 0 1", "1. Kd1", "opposite check"),
+    ("4k3/8/8/8/8/8/8/P3K3 w - - 0 1", "1. Kd1", "pawns on backrank"),
+    ("4k3/8/8/8/QQQQQQQQ/8/PPPPPPPP/Q3K3 w - - 0 1", "1. Kd1",
+     "too many white pieces"),
+])
+def test_invalid_starting_position_rejected(fen, moves, reason):
+    # Stockfish 19 exits on a position like this ("CRITICAL ERROR"), so it
+    # must be refused at import with a reason, not fail later in analysis.
+    with pytest.raises(PgnParseError, match="starting position") as exc:
+        parse_pgn(_fen_pgn(fen, moves), player_color="white")
+    assert reason in str(exc.value)
+
+
+@pytest.mark.parametrize("fen, moves", [
+    # Odds game: White starts without a queen. Unusual but analysable.
+    ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1", "1. e4 e5"),
+    # Hand-written FEN quirks the chess library cleans up before the engine
+    # sees them: a stale en-passant square and stale castling rights.
+    ("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq e6 0 1", "1. e4 e5"),
+    ("rnbq1bnr/ppppkppp/8/4p3/4P3/8/PPPPKPPP/RNBQ1BNR w KQkq - 2 3",
+     "3. Nf3 Nf6"),
+])
+def test_unusual_but_analysable_starting_position_accepted(fen, moves):
+    g = parse_pgn(_fen_pgn(fen, moves), player_color="white")
+    assert g.result == "win"
+
+
+def test_parse_multi_reports_invalid_starting_position():
+    bad = _fen_pgn("8/8/8/8/8/8/PPPPPPPP/4K3 w - - 0 1", "1. e4")
+    parsed, skipped = parse_pgn_multi(SCHOLARS_MATE + "\n" + bad,
+                                      known_usernames=["alice"])
+    assert len(parsed) == 1
+    assert len(skipped) == 1 and "starting position" in skipped[0]

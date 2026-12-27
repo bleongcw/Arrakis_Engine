@@ -626,7 +626,13 @@ def analyze_opponent_game(
             "missed_by_phase": missed_by_phase,
         }
     finally:
-        engine.quit()
+        # v1.37.1: quit() raises once the engine process has died (Stockfish
+        # 19 exits on a position it rejects); don't let that replace the
+        # real error.
+        try:
+            engine.quit()
+        except Exception:
+            logger.debug("engine.quit() failed during cleanup", exc_info=True)
 
 
 def _resolve_opponent_color(row: dict, username: str) -> str | None:
@@ -675,7 +681,9 @@ def deep_scan_opponent(
     depth 22 by default).
 
     ``progress_cb(done, total)`` is called after each analyzed game.
-    Returns ``{"analyzed": n, "skipped": n, "candidates": n}``.
+    Returns ``{"analyzed": n, "skipped": n, "failed": n, "candidates": n}``.
+    A game whose analysis raises (v1.37.1) is counted in ``failed``, left
+    un-analyzed so a later scan retries it, and does not stop the scan.
     Raises FileNotFoundError if the Stockfish binary can't be located.
     """
     platform = _normalize_platform(platform)
@@ -715,6 +723,7 @@ def deep_scan_opponent(
         total = len(pending)
         analyzed = 0
         skipped = 0
+        failed = 0
         for r in pending:
             color = _resolve_opponent_color(r, username)
             if color is None:
@@ -725,11 +734,20 @@ def deep_scan_opponent(
                     r.get("id"), username,
                 )
                 continue
-            per_game = analyze_opponent_game(
-                r["pgn"], color, sf_path,
-                depth=depth, threads=threads, hash_mb=hash_mb,
-                move_time_limit=move_time_limit,
-            )
+            try:
+                per_game = analyze_opponent_game(
+                    r["pgn"], color, sf_path,
+                    depth=depth, threads=threads, hash_mb=hash_mb,
+                    move_time_limit=move_time_limit,
+                )
+            except Exception as e:
+                failed += 1
+                logger.warning(
+                    "[hunter] deep scan: game id=%s (%s) failed, continuing "
+                    "with the rest — %s: %s",
+                    r.get("id"), username, type(e).__name__, e,
+                )
+                continue
             conn.execute(
                 "UPDATE opponent_games SET motifs_json = ?, "
                 "analyzed_at = datetime('now') WHERE id = ?",
@@ -739,7 +757,8 @@ def deep_scan_opponent(
             analyzed += 1
             if progress_cb:
                 progress_cb(analyzed, total)
-        return {"analyzed": analyzed, "skipped": skipped, "candidates": len(rows)}
+        return {"analyzed": analyzed, "skipped": skipped, "failed": failed,
+                "candidates": len(rows)}
     finally:
         conn.close()
 

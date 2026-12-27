@@ -689,3 +689,83 @@ class TestAnalyzeOpponentGameEngine:
                                     threads=2, hash_mb=128, move_time_limit=3.0)
         assert res["critical_moves"] >= 1
         assert isinstance(res["missed"], dict)
+
+
+class TestDeepScanSurvivesEngineFailure:
+    """v1.37.1: Stockfish 19 exits on a position it considers invalid. One
+    such game must not abort the scan of the rest. Engine-free: the per-game
+    analysis is stubbed."""
+
+    _OK = {"found": {}, "missed": {}, "critical_moves": 0,
+           "missed_by_phase": {}}
+
+    def _scan(self, db_path, monkeypatch, stub):
+        monkeypatch.setattr("src.hunter.analyze_opponent_game", stub)
+        return deep_scan_opponent(
+            "rival", "chess.com",
+            config={"stockfish": {"path": "stockfish"}},
+            db_path=db_path, limit=20,
+        )
+
+    def test_one_failing_game_does_not_abort_the_rest(self, db_path,
+                                                      monkeypatch):
+        import chess.engine
+        conn = init_db(db_path)
+        _seed_opponent_game(conn, "rival", None, analyzed=False,
+                            pgn="good-1", date="2026-05-03")
+        _seed_opponent_game(conn, "rival", None, analyzed=False,
+                            pgn="bad", date="2026-05-02")
+        _seed_opponent_game(conn, "rival", None, analyzed=False,
+                            pgn="good-2", date="2026-05-01")
+        conn.close()
+
+        def stub(pgn, *args, **kwargs):
+            if pgn == "bad":
+                raise chess.engine.EngineTerminatedError(
+                    "engine process died unexpectedly (exit code: 1)")
+            return self._OK
+
+        result = self._scan(db_path, monkeypatch, stub)
+        assert result["analyzed"] == 2
+        assert result["failed"] == 1
+
+        conn = init_db(db_path)
+        rows = {r["pgn"]: r["analyzed_at"] for r in conn.execute(
+            "SELECT pgn, analyzed_at FROM opponent_games")}
+        conn.close()
+        assert rows["good-1"] and rows["good-2"]
+        # Left un-analysed so a later scan can retry it.
+        assert rows["bad"] is None
+
+    def test_no_failures_reports_zero(self, db_path, monkeypatch):
+        conn = init_db(db_path)
+        _seed_opponent_game(conn, "rival", None, analyzed=False, pgn="good")
+        conn.close()
+        result = self._scan(db_path, monkeypatch, lambda *a, **k: self._OK)
+        assert result["analyzed"] == 1 and result["failed"] == 0
+
+
+class TestAnalyzeOpponentGameCleanup:
+    """v1.37.1: once the engine process has died, engine.quit() raises too.
+    That cleanup error must not replace the real one."""
+
+    def test_quit_failure_does_not_mask_the_analysis_error(self, monkeypatch):
+        import chess.engine
+        from src.hunter import analyze_opponent_game
+
+        class DeadEngine:
+            def configure(self, options):
+                pass
+
+            def analyse(self, board, limit):
+                raise chess.engine.EngineTerminatedError("died in analyse")
+
+            def quit(self):
+                raise chess.engine.EngineTerminatedError("died in quit")
+
+        monkeypatch.setattr(chess.engine.SimpleEngine, "popen_uci",
+                            lambda path: DeadEngine())
+        pgn = '[White "rival"]\n[Black "other"]\n\n1. e4 e5 *'
+        with pytest.raises(chess.engine.EngineTerminatedError,
+                           match="died in analyse"):
+            analyze_opponent_game(pgn, "white", "stockfish")
