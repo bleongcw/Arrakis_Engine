@@ -36,7 +36,7 @@ chess.com or Lichess account credentials needed (just usernames).
 |---|---|---|
 | **macOS or Linux laptop** | Tested on macOS (Apple Silicon). Linux works too. Windows will need WSL2. | — |
 | **Python 3.11 or 3.12** | The backend is Python. | `python3 --version` to check; install via `brew install python@3.12` or [python.org](https://python.org) |
-| **Stockfish 16+** | The chess engine that does the analysis. | `brew install stockfish` (see Step 2 below for a faster build) |
+| **Stockfish 16+** (tested with 19) | The chess engine that does the analysis. | `brew install stockfish` (see Step 2 below for a faster build) |
 | **Node.js 24 + pnpm 10** | The web dashboard is Next.js. | `brew install node`, then `corepack enable && corepack prepare pnpm@10 --activate` |
 | **An Anthropic API key** | For the AI coaching layer. Claude (Opus 5.6) is the recommended default — strong reasoning, reliable structured output, and a warm coaching tone. | [platform.claude.com](https://platform.claude.com) → API Keys. Budget ~$5–10/month for a kid playing 5–10 rated games per week. |
 | **A chess.com or Lichess username** | What gets analyzed. You don't need passwords — only public-game data is pulled. | Your kid's existing account |
@@ -76,7 +76,7 @@ After install, verify with:
 
 ```bash
 stockfish <<< "uci" | head -1
-# Should print: Stockfish 18 by the Stockfish developers
+# Should print: Stockfish 19 by the Stockfish developers
 ```
 
 **Faster option — build from source (~2x faster on Apple Silicon):**

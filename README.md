@@ -246,7 +246,7 @@ The frontend is a mobile-responsive Next.js 16 + React 19 dashboard with player-
 | Requirement | Version | Notes |
 |---|---|---|
 | Python | 3.11+ | Tested on 3.12 |
-| Stockfish | 16+ | Apple Silicon recommended |
+| Stockfish | 16+ (tested with 19) | Apple Silicon recommended |
 | macOS / Linux | Any | Developed on macOS (Apple Silicon) |
 
 #### API Keys (for LLM coaching only)
@@ -292,7 +292,7 @@ Verify the installation:
 
 ```bash
 stockfish <<< "uci" | head -1
-# Should print: Stockfish 18 by the Stockfish developers (see AUTHORS file)
+# Should print: Stockfish 19 by the Stockfish developers (see AUTHORS file)
 ```
 
 ### 3. Create a virtual environment and install dependencies
