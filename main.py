@@ -542,6 +542,7 @@ def cmd_serve(args, config):
     from src.dev_runner import (
         DevRunnerError,
         check_node_modules,
+        clear_stale_frontends,
         find_pnpm,
         print_unified_banner,
         run_pnpm_install,
@@ -576,6 +577,14 @@ def cmd_serve(args, config):
                 "first, or pass --install to do it automatically."
             )
             return 1
+
+    # v1.37.2: a `serve` that died without Ctrl+C leaves its frontend running,
+    # and Next.js refuses to start a second dev server in the same folder.
+    for pgid in clear_stale_frontends("frontend"):
+        print(
+            "\U0001f9f9 Stopped a leftover frontend from an earlier run "
+            f"(process group {pgid})."
+        )
 
     # Start the backend in a background thread so we can spawn + wait for the
     # frontend, then keep the main thread free to handle Ctrl+C cleanly.

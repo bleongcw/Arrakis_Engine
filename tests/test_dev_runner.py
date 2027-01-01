@@ -19,7 +19,9 @@ from src.dev_runner import (
     DevRunnerError,
     NEXTJS_READY_PATTERN,
     check_node_modules,
+    clear_stale_frontends,
     find_pnpm,
+    find_stale_frontend_groups,
     print_unified_banner,
     spawn_frontend,
     tail_with_prefix,
@@ -275,6 +277,99 @@ class TestTerminateProcessGroup:
         assert mock_killpg.call_count == 2
         signals = [call[0][1] for call in mock_killpg.call_args_list]
         assert signals == [signal.SIGTERM, signal.SIGKILL]
+
+
+# ── stale frontends (v1.37.2) ────────────────────────────────────────────
+
+_NEXT = "node /repo/frontend/node_modules/.bin/../.pnpm/next@16/node_modules/next/dist/bin/next dev"
+
+
+def _ps(*rows: str) -> MagicMock:
+    """A fake `ps -axo pid=,ppid=,pgid=,command=` result."""
+    return MagicMock(stdout="\n".join(rows) + "\n")
+
+
+@patch("src.dev_runner.os.name", "posix")
+class TestFindStaleFrontendGroups:
+    def test_orphaned_group_is_stale(self):
+        ps = _ps(
+            "  500     1   500 node /opt/homebrew/bin/pnpm dev",
+            f"  501   500   500 {_NEXT}",
+            "  502   501   500 next-server (v16.2.1)",
+        )
+        with patch("src.dev_runner.subprocess.run", return_value=ps):
+            assert find_stale_frontend_groups("/repo/frontend") == [500]
+
+    def test_group_with_live_parent_is_left_alone(self):
+        # Another `serve` (pid 400) still owns this frontend.
+        ps = _ps(
+            "  400   300   400 python main.py serve",
+            "  500   400   500 node /opt/homebrew/bin/pnpm dev",
+            f"  501   500   500 {_NEXT}",
+        )
+        with patch("src.dev_runner.subprocess.run", return_value=ps):
+            assert find_stale_frontend_groups("/repo/frontend") == []
+
+    def test_other_projects_dev_server_is_left_alone(self):
+        ps = _ps(
+            "  500     1   500 node /opt/homebrew/bin/pnpm dev",
+            "  501   500   500 node /other/app/node_modules/.bin/next dev",
+        )
+        with patch("src.dev_runner.subprocess.run", return_value=ps):
+            assert find_stale_frontend_groups("/repo/frontend") == []
+
+    def test_non_dev_process_in_frontend_is_left_alone(self):
+        ps = _ps("  500     1   500 node /repo/frontend/node_modules/.bin/vitest")
+        with patch("src.dev_runner.subprocess.run", return_value=ps):
+            assert find_stale_frontend_groups("/repo/frontend") == []
+
+    def test_group_whose_leader_is_gone_is_stale(self):
+        ps = _ps(f"  501     1   500 {_NEXT}")
+        with patch("src.dev_runner.subprocess.run", return_value=ps):
+            assert find_stale_frontend_groups("/repo/frontend") == [500]
+
+    def test_ps_failure_finds_nothing(self):
+        with patch("src.dev_runner.subprocess.run", side_effect=OSError("no ps")):
+            assert find_stale_frontend_groups("/repo/frontend") == []
+
+
+class TestFindStaleFrontendGroupsWindows:
+    @patch("src.dev_runner.os.name", "nt")
+    def test_not_posix_finds_nothing(self):
+        with patch("src.dev_runner.subprocess.run") as mock_run:
+            assert find_stale_frontend_groups("/repo/frontend") == []
+            mock_run.assert_not_called()
+
+
+class TestClearStaleFrontends:
+    @patch("src.dev_runner.find_stale_frontend_groups", return_value=[])
+    @patch("src.dev_runner.os.killpg")
+    def test_nothing_stale_signals_nothing(self, mock_killpg, _find):
+        assert clear_stale_frontends("/repo/frontend") == []
+        mock_killpg.assert_not_called()
+
+    @patch("src.dev_runner.find_stale_frontend_groups", return_value=[500])
+    @patch("src.dev_runner.os.killpg")
+    def test_sigterm_is_enough_when_group_exits(self, mock_killpg, _find):
+        # SIGTERM lands; the liveness probe (signal 0) then finds no group.
+        mock_killpg.side_effect = [None, ProcessLookupError()]
+        assert clear_stale_frontends("/repo/frontend", grace_s=1.0) == [500]
+        assert [c[0] for c in mock_killpg.call_args_list] == [
+            (500, signal.SIGTERM), (500, 0),
+        ]
+
+    @patch("src.dev_runner.find_stale_frontend_groups", return_value=[500])
+    @patch("src.dev_runner.os.killpg")
+    def test_sigkill_when_group_ignores_sigterm(self, mock_killpg, _find):
+        assert clear_stale_frontends("/repo/frontend", grace_s=0.3) == [500]
+        signals = [c[0][1] for c in mock_killpg.call_args_list]
+        assert signals[0] == signal.SIGTERM
+        assert signals[-1] == signal.SIGKILL
+
+    @patch("src.dev_runner.find_stale_frontend_groups", return_value=[500])
+    @patch("src.dev_runner.os.killpg", side_effect=PermissionError())
+    def test_group_we_may_not_signal_is_not_reported_cleared(self, _killpg, _find):
+        assert clear_stale_frontends("/repo/frontend") == []
 
 
 # ── print_unified_banner ─────────────────────────────────────────────────

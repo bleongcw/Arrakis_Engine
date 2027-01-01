@@ -1,6 +1,6 @@
 # Arrakis Engine — Architecture
 
-*Last updated: 2026-12-27 — corresponds to v1.37.1*
+*Last updated: 2027-01-01 — corresponds to v1.37.2*
 
 This document describes the technical architecture of Arrakis Engine: how the pieces fit together, what runs where, and the design decisions behind them. It is aimed at contributors and developers reading the codebase. For end-user / setup docs, see [README.md](../README.md). For changelog, see [CHANGELOG.md](../CHANGELOG.md).
 
@@ -213,6 +213,13 @@ Owns the subprocess plumbing for `python main.py serve`. Used only by the
   wait `grace_s` seconds, escalate to SIGKILL. Whole-group is essential because
   `pnpm dev` itself spawns Next.js workers that don't inherit signals from a
   bare pid kill.
+- `find_stale_frontend_groups(cwd)` / `clear_stale_frontends(cwd, grace_s)` (v1.37.2) —
+  run by `cmd_serve` before it spawns. Because the frontend lives in its own
+  session, a `serve` that dies without Ctrl+C orphans it, and Next.js then
+  refuses a second dev server in the folder. A `ps` scan finds `next dev`
+  processes for THIS `frontend/` whose group leader was re-parented to pid 1
+  and stops them (SIGTERM → SIGKILL). A dev server with a live parent (another
+  `serve`, a shell) is left alone. POSIX only.
 - `print_unified_banner(...)` — the v1.5.0 single-banner format showing both
   URLs in one place. The `dashboard` command keeps its older verbose two-terminal
   banner (with a `serve`-discovery hint appended).
@@ -378,7 +385,7 @@ The `ARRAKIS_` prefix avoids collisions with other tools that use the unprefixed
 
 ## 7. Testing
 
-**~1072 tests total** — 834 backend (pytest) + 238 frontend (Vitest). Counts as of v1.37.1; see CHANGELOG for per-release deltas. Backend integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default.
+**~1083 tests total** — 845 backend (pytest) + 238 frontend (Vitest). Counts as of v1.37.2; see CHANGELOG for per-release deltas. Backend integration (`-m integration`, Stockfish) and live (`-m live`, LLM key) tiers are excluded by default.
 
 ### Backend (`tests/`)
 

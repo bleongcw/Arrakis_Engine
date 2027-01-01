@@ -1,6 +1,6 @@
 # Arrakis Engine Roadmap
 
-*Updated 2026-12-27 — current release v1.37.1*
+*Updated 2027-01-01 — current release v1.37.2*
 
 This is the public-facing roadmap. The full release history is in
 [CHANGELOG.md](CHANGELOG.md); architectural details are in
@@ -157,6 +157,11 @@ provider.
   "Evan Leong") matched nothing and silently defaulted to White, inverting the
   result and recording the player as their own opponent. Names now match as bags
   of words, and an unmatched name **fails the import instead of guessing** a side.
+
+### `serve` recovers from a leftover frontend (v1.37.2, 2027-01-01)
+- **`serve` no longer fails with "Another next dev server is already running".**
+  If an earlier `serve` ended without Ctrl+C and left its frontend behind,
+  the next `serve` stops that leftover and starts normally.
 
 ### Ready for Stockfish 19 (v1.37.1, 2026-12-27)
 - **Stockfish 19 quits when given an impossible position.** Importing a PGN

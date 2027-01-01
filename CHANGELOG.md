@@ -4,6 +4,40 @@ All notable changes to ArrakisEngine will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.37.2] - 2027-01-01
+
+### Fixed
+- **`serve` recovers from a frontend left behind by an earlier run.** `serve`
+  starts the Next.js frontend in its own process group and stops it on Ctrl+C.
+  If `serve` ended any other way (the terminal window was closed, the process
+  was killed), the frontend kept running with no parent. The next `serve` then
+  failed: Next.js reported *"Another next dev server is already running"* and
+  exited, and `serve` shut down. `serve` now looks for such a leftover before
+  it starts the frontend, stops it, and prints
+  *"🧹 Stopped a leftover frontend from an earlier run"*.
+  - Only a `next dev` running out of this project's `frontend/` folder whose
+    process-group leader has lost its parent counts as leftover. A frontend
+    owned by another running `serve`, or one started by hand in a terminal that
+    is still open, is left alone, as is any other project's dev server.
+  - Tested on macOS. On Linux it relies on an orphan being re-parented to
+    PID 1, which is untested; on Windows nothing changes.
+  - New `find_stale_frontend_groups` and `clear_stale_frontends` in
+    `src/dev_runner.py`, called from `cmd_serve`.
+
+### Tests
+- 11 new tests in `tests/test_dev_runner.py` (detection from a `ps` listing:
+  orphaned group, live parent, other project, non-dev process, missing leader,
+  `ps` failure, non-POSIX; cleanup: nothing stale, SIGTERM enough, SIGKILL
+  after the grace period, a group that cannot be signalled). Backend unit tier:
+  845 tests.
+- Checked against real processes: a `serve` killed without cleanup left its
+  frontend on port 3000; the next `serve` cleared it, started on port 3000 and
+  stopped cleanly on Ctrl+C.
+
+### Notes
+- This clears the leftover at the next start. It does not stop the leftover
+  from being created when `serve` is killed or its terminal is closed.
+
 ## [1.37.1] - 2026-12-27
 
 Two fixes prompted by Stockfish 19, which now exits ("CRITICAL ERROR") when

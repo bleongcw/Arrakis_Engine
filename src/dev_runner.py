@@ -12,6 +12,7 @@ command spawn the Next.js frontend alongside the Python API:
     spawn_frontend(...)      -> subprocess.Popen with the right flags
     tail_with_prefix(...)    -> daemon thread reading + prefixing stdout
     terminate_process_group  -> SIGTERM → wait → SIGKILL on Ctrl+C
+    clear_stale_frontends    -> stop dev servers an earlier `serve` orphaned
 
 The orchestrator (`main.py::cmd_serve`) calls these in order; this module
 deliberately stays small and platform-aware so the orchestrator can read
@@ -258,6 +259,82 @@ def terminate_process_group(
             proc.kill()
     except (ProcessLookupError, OSError):
         return
+
+
+# ── Stale frontends (v1.37.2) ────────────────────────────────────────────
+
+# `next dev` as it appears in a process command line, for both the pnpm
+# (`.../next/dist/bin/next dev`) and npm (`.../.bin/next dev`) layouts.
+_NEXT_DEV_CMD: Pattern[str] = re.compile(r"/next\s+dev\b")
+
+
+def find_stale_frontend_groups(
+    frontend_dir: str | Path = DEFAULT_FRONTEND_DIR,
+) -> list[int]:
+    """Process groups of THIS frontend's dev servers that an earlier `serve` orphaned.
+
+    `spawn_frontend` puts the frontend in its own session, so a `serve` that
+    dies without Ctrl+C (terminal closed, killed) leaves it running — and
+    Next.js refuses to start a second dev server in the same folder.
+
+    A group is stale when it runs `next dev` out of this frontend dir AND its
+    leader has been re-parented to pid 1 (or is gone). A dev server whose
+    leader still has a live parent — another `serve`, a shell — is left alone.
+    POSIX only; returns [] elsewhere or when `ps` fails.
+    """
+    if os.name != "posix":
+        return []
+    marker = f"{Path(frontend_dir).resolve()}/node_modules/"
+    try:
+        out = subprocess.run(
+            ["ps", "-axo", "pid=,ppid=,pgid=,command="],
+            capture_output=True, text=True, timeout=10,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+    parent_of: dict[int, int] = {}
+    groups: set[int] = set()
+    for line in out.splitlines():
+        parts = line.split(None, 3)
+        if len(parts) < 4:
+            continue
+        pid, ppid, pgid, command = int(parts[0]), int(parts[1]), int(parts[2]), parts[3]
+        parent_of[pid] = ppid
+        if marker in command and _NEXT_DEV_CMD.search(command):
+            groups.add(pgid)
+    # Leader missing from the table counts as orphaned (default 1).
+    return sorted(g for g in groups if parent_of.get(g, 1) == 1)
+
+
+def clear_stale_frontends(
+    frontend_dir: str | Path = DEFAULT_FRONTEND_DIR,
+    grace_s: float = DEFAULT_TERMINATE_GRACE_S,
+) -> list[int]:
+    """Stop every stale frontend group; returns the group ids that were stopped.
+
+    SIGTERM, then SIGKILL if the group is still there after `grace_s`.
+    """
+    cleared: list[int] = []
+    for pgid in find_stale_frontend_groups(frontend_dir):
+        logger.warning(
+            "[dev_runner] stopping a frontend left running by an earlier serve "
+            "(process group %d)", pgid,
+        )
+        try:
+            os.killpg(pgid, signal.SIGTERM)
+            deadline = time.monotonic() + grace_s
+            while time.monotonic() < deadline:
+                os.killpg(pgid, 0)   # raises ProcessLookupError once the group is gone
+                time.sleep(0.1)
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass                     # gone, which is what we wanted
+        except OSError as e:
+            logger.warning("[dev_runner] could not stop process group %d: %s", pgid, e)
+            continue
+        cleared.append(pgid)
+    return cleared
 
 
 # ── Banners ──────────────────────────────────────────────────────────────
